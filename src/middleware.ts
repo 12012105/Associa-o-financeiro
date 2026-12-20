@@ -1,3 +1,4 @@
+
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
@@ -12,11 +13,19 @@ export async function middleware(request: NextRequest) {
         getAll() {
           return request.cookies.getAll();
         },
-        setAll(cookiesParaGravar) {
+        setAll(
+          cookiesParaGravar: Array<{
+            name: string;
+            value: string;
+            options: Parameters<typeof resposta.cookies.set>[2];
+          }>,
+        ) {
           cookiesParaGravar.forEach(({ name, value }) =>
             request.cookies.set(name, value),
           );
+
           resposta = NextResponse.next({ request });
+
           cookiesParaGravar.forEach(({ name, value, options }) =>
             resposta.cookies.set(name, value, options),
           );
@@ -25,7 +34,6 @@ export async function middleware(request: NextRequest) {
     },
   );
 
-  // Renova a sessão e valida o usuário no Supabase.
   const {
     data: { user },
   } = await supabase.auth.getUser();
