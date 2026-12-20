@@ -3,8 +3,9 @@ import { cookies } from "next/headers";
 import { lerConfigSupabase, type CookieParaGravar } from "./config";
 
 export async function createClient() {
-  const { url, chave } = lerConfigSupabase();
+  // cookies() primeiro: marca a rota como dinâmica (nunca pré-gerada no build).
   const cookieStore = await cookies();
+  const { url, chave } = lerConfigSupabase();
 
   return createServerClient(url, chave, {
     cookies: {

@@ -2,6 +2,9 @@ import Link from "next/link";
 import { exigirUsuario } from "@/lib/auth";
 import { MENU, ROTULO_PAPEL } from "@/lib/papeis";
 
+// Todas as telas internas dependem da sessão: nunca são pré-geradas no build.
+export const dynamic = "force-dynamic";
+
 export default async function LayoutApp({
   children,
 }: {
