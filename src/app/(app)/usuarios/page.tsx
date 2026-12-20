@@ -13,7 +13,7 @@ export default async function Usuarios() {
     .select("id, email, full_name, role, active, created_at")
     .order("created_at", { ascending: true });
 
-  const usuarios = (data ?? []) as LinhaUsuario[];
+  const usuarios = (data ?? []) as unknown as LinhaUsuario[];
 
   return (
     <div className="space-y-4">

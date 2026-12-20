@@ -1,39 +1,43 @@
-
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import {
+  lerConfigSupabase,
+  type CabecalhosSessao,
+  type CookieParaGravar,
+} from "@/lib/supabase/config";
+
+const CABECALHOS_ANTICACHE = ["cache-control", "expires", "pragma"];
 
 export async function middleware(request: NextRequest) {
+  const { url, chave } = lerConfigSupabase();
   let resposta = NextResponse.next({ request });
 
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return request.cookies.getAll();
-        },
-        setAll(
-          cookiesParaGravar: Array<{
-            name: string;
-            value: string;
-            options: Parameters<typeof resposta.cookies.set>[2];
-          }>,
-        ) {
-          cookiesParaGravar.forEach(({ name, value }) =>
-            request.cookies.set(name, value),
+  const supabase = createServerClient(url, chave, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
+      },
+      setAll(
+        cookiesParaGravar: CookieParaGravar[],
+        cabecalhos?: CabecalhosSessao,
+      ) {
+        cookiesParaGravar.forEach(({ name, value }) =>
+          request.cookies.set(name, value),
+        );
+        resposta = NextResponse.next({ request });
+        cookiesParaGravar.forEach(({ name, value, options }) =>
+          resposta.cookies.set(name, value, options),
+        );
+        if (cabecalhos) {
+          Object.entries(cabecalhos).forEach(([nome, valor]) =>
+            resposta.headers.set(nome, valor),
           );
-
-          resposta = NextResponse.next({ request });
-
-          cookiesParaGravar.forEach(({ name, value, options }) =>
-            resposta.cookies.set(name, value, options),
-          );
-        },
+        }
       },
     },
-  );
+  });
 
+  // Renova a sessão e valida o usuário no Supabase.
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -42,11 +46,16 @@ export async function middleware(request: NextRequest) {
   const paginaPublica = caminho === "/login";
 
   const redirecionar = (destino: string) => {
-    const url = request.nextUrl.clone();
-    url.pathname = destino;
-    url.search = "";
-    const r = NextResponse.redirect(url);
+    const alvo = request.nextUrl.clone();
+    alvo.pathname = destino;
+    alvo.search = "";
+    const r = NextResponse.redirect(alvo);
+    // Mantém cookies de sessão renovados e cabeçalhos anti-cache.
     resposta.cookies.getAll().forEach((c) => r.cookies.set(c));
+    CABECALHOS_ANTICACHE.forEach((nome) => {
+      const valor = resposta.headers.get(nome);
+      if (valor) r.headers.set(nome, valor);
+    });
     return r;
   };
 

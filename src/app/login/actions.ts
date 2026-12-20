@@ -27,11 +27,12 @@ export async function entrar(
     return { erro: "E-mail ou senha incorretos." };
   }
 
-  const { data: perfil } = await supabase
+  const { data: linha } = await supabase
     .from("profiles")
     .select("active")
     .eq("id", data.user.id)
     .maybeSingle();
+  const perfil = linha as unknown as { active: boolean } | null;
 
   if (!perfil || !perfil.active) {
     await supabase.auth.signOut();

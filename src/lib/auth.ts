@@ -26,7 +26,7 @@ export const getUsuarioAtual = cache(async () => {
     .maybeSingle();
   if (!data) return null;
 
-  return { perfil: data as Perfil };
+  return { perfil: data as unknown as Perfil };
 });
 
 // Toda página protegida deve chamar exigirUsuario() ou exigirPapel().

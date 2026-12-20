@@ -36,7 +36,7 @@ export default async function Auditoria() {
     .order("occurred_at", { ascending: false })
     .limit(100);
 
-  const registros = (data ?? []) as Registro[];
+  const registros = (data ?? []) as unknown as Registro[];
 
   return (
     <div className="space-y-4">
