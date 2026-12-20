@@ -1,0 +1,19 @@
+# dependências
+node_modules
+
+# Next.js
+.next
+out
+next-env.d.ts
+*.tsbuildinfo
+
+# variáveis de ambiente (NUNCA publicar)
+.env
+.env.local
+.env.*.local
+
+# Vercel
+.vercel
+
+# sistema
+.DS_Store
