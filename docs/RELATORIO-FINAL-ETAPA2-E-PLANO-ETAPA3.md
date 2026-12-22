@@ -42,13 +42,13 @@ Resultado (contagens de linhas visíveis; "NEGADO" = bloqueado pelo banco):
 |---|---|---|---|---|---|---|---|---|---|---|
 | anônimo | NEGADO | NEGADO | NEGADO | NEGADO | NEGADO | NEGADO | NEGADO | NEGADO | NEGADO | NEGADO |
 | admin | 25 | 191 | 15 | 11 | 7 (com e-mail) | 7 | NEGADO | NEGADO | NEGADO | exige regras (recusou alvo vinculado a proprietário) |
-| tesoureiro | 1 | 0 | 15 | 11 | 7 (com e-mail) | 7 | NEGADO | NEGADO | NEGADO | NEGADO |
-| consulta | 1 | 0 | 15 | 11 | 0 | 0 | NEGADO | NEGADO | NEGADO | NEGADO |
-| auditor | 12 | 192 | 15 | 11 | 0 | 0 | NEGADO | NEGADO | NEGADO | NEGADO |
+| tesoureiro | 1 | 0 | 15* | 11 | 7 (com e-mail) | 7 | NEGADO | NEGADO | NEGADO | NEGADO |
+| consulta | 1 | 0 | 15* | 11 | 0 | 0 | NEGADO | NEGADO | NEGADO | NEGADO |
+| auditor | 12 | 191* | 15* | 11 | 0 | 0 | NEGADO | NEGADO | NEGADO | NEGADO |
 | leitor | 1 | 0 | 0 | 0 | 0 | 0 | NEGADO | NEGADO | NEGADO | NEGADO |
 | associado | 1 | 0 | 1 (o seu) | 3 (os seus) | 1 (o seu) | 0 | NEGADO | NEGADO | NEGADO | NEGADO |
 
-(O 16 e o 192 vistos em alguns perfis incluem linhas criadas durante o próprio teste, dentro da transação revertida.) O admin consegue inserir proprietário (regra aprovada: só o admin cadastra); os demais perfis, não.
+(*) O teste do admin inseriu um proprietário de prova dentro da transação, e as linhas seguintes o enxergaram (16 em vez de 15; e linhas de auditoria criadas pelo próprio teste). Tudo foi revertido ao final: o banco continua com 15 proprietários. O admin consegue inserir proprietário (regra aprovada: só o admin cadastra); os demais perfis, não.
 Integridade após os testes: 11 terrenos, 15 proprietários, 7 contatos, 7 solicitações e a mesma auditoria.
 
 ### 5. Limites e pendências abertas
