@@ -1,0 +1,3 @@
+# Teste HTTP autenticado da auditoria (Supabase de TESTES)
+Pré-requisitos (feitos pelo responsável, por uma janela curta): "Confirm email" desligado no projeto de testes. Senhas geradas por `criar.py` ficam em arquivos `pw_*.txt` com permissão 600, nunca impressas, e são apagadas ao final.
+Ordem: `criar.py` (cadastro de 3 usuários fictícios) → atribuir `admin` ao primeiro usuário pela função `alterar_perfil_usuario` simulando o administrador fictício → `testar.py` (API real; o admin real atribui o perfil auditor) → `tela.py` (navegador real contra `next start` local apontando para o projeto de testes). A chave usada é só a publicável do projeto de testes.

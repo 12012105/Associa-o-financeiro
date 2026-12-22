@@ -67,8 +67,39 @@ Pendência apontada na revisão: `listar_auditoria` devolvia `user_email` sem fi
 ## 6. Fechamento da revisão (22/12/2026)
 **Pedido 1, componente real: concluído.** O teste agora importa `src/components/ListaAuditoria.tsx` direto do repositório (esbuild empacota o arquivo real; nenhum arquivo foi copiado). Arquivos novos: `tests/auditoria/render-lista-auditoria.tsx`, `tests/auditoria/retornos-funcao.json` (retornos reais da função, dados fictícios) e `tests/auditoria/run.sh`. Resultado: auditor OK (0 e-mails de associado/removido na tela, rótulos corretos, e-mail de equipe visível, e-mail dentro dos dados oculto); admin OK como controle (os e-mails aparecem, regra permitida). `tsc` sem erros com os arquivos de teste incluídos.
 
-**Pedido 2, teste HTTP autenticado com auditor e administrador: NÃO realizado; limitação mantida para uma etapa posterior.**
-- Motivo: não há sessão real disponível para mim. Os 5 usuários `demo.*` têm senhas que só o responsável conhece (regra: senhas fora do chat); os usuários `+http-*` foram apagados; o cadastro público do Auth está desligado nos dois projetos; criar usuário exige a chave de serviço, que ainda não está configurada (decisão D6, opção B, só na Vercel).
-- O que já está provado sem sessão: a função só responde a admin e auditor (simulação de perfil com JWT no banco e testes anônimos pela API com a chave pública, todos negados) e o conteúdo devolvido a cada perfil.
-- O que falta: login real de admin e de auditor pelo caminho HTTP e pela tela, consultando `listar_auditoria`/`contar_auditoria` e comparando os retornos com a matriz acima.
-- Como será feito quando houver usuários de teste: (1) com `SUPABASE_SERVICE_ROLE_KEY` de testes configurada pelo responsável na Vercel (escopo da branch), criar `http-admin` e `http-auditor` fictícios pelo servidor, ou (2) o responsável libera o cadastro público do projeto de TESTES por uma janela curta e depois religa; em ambos, senhas geradas e guardadas em arquivo com permissão restrita, nunca no chat, e usuários removidos ao final. O teste cobre: login, `GET /rest/v1/audit_log` negado, `listar_auditoria` com 0 e-mails de associado para o auditor e e-mail do autor visível para o admin, e a página `/auditoria` renderizada por perfil.
+**Pedido 2, teste HTTP autenticado: ver a seção 7 (executado em 22/12/2026).**
+
+## 7. Teste HTTP autenticado real da auditoria (administrador e auditor)
+Ambiente: Supabase de TESTES. Nada no principal, na `main` ou em produção. Linhas históricas não alteradas.
+
+**Procedimento:** o responsável desligou "Confirm email" por uma janela curta (o cadastro público do projeto de testes estava aberto; ver correção abaixo). Foram criados, pelo cadastro do Auth, 3 usuários fictícios (`+aud-admin`, `+aud-auditor`, `+aud-assoc`, aliases do Gmail do responsável), com senhas geradas e guardadas em arquivo restrito, nunca impressas e apagadas ao final. O perfil `admin` foi atribuído pela função `alterar_perfil_usuario` simulando o administrador fictício `t-admin` (justificativa disclosa na auditoria); o perfil `auditor` foi atribuído por **sessão real de administrador** pela mesma função (HTTP 204). O usuário associado ficou como `associado` inativo. Cada sessão real registrou um evento `LOGIN` pela função `registrar_evento_auditoria`.
+
+**API real (30 de 30 aprovadas), principais resultados:**
+| Verificação | Resultado |
+|---|---|
+| Login real de admin, auditor e associado; sessão `/auth/v1/user` | HTTP 200 |
+| `GET /rest/v1/audit_log` (admin, auditor, associado) | negado, HTTP 403, código 42501 |
+| `listar_auditoria` e `contar_auditoria` com admin e auditor | HTTP 200, 201 linhas, total 201 |
+| Mesmas funções com o associado | negadas, HTTP 403 "Somente administrador ou auditor leem a auditoria." |
+| Auditor: e-mail de qualquer um dos 14 associados em QUALQUER campo do retorno | 0 ocorrências |
+| Auditor: e-mail em claro dentro de `old_data`/`new_data`/`details` | 0 (só `[oculto]`/`[e-mail oculto]`) |
+| Auditor: 19 linhas históricas de autores removidos | `user_email` nulo, `autor_papel=removido` |
+| Auditor: 3 eventos reais de autor associado | `user_email` nulo, com `user_id` e `autor_papel=associado` |
+| Auditor: eventos de equipe | 88 linhas, todas com e-mail do autor |
+| Auditor vê o `LOGIN` do administrador de teste | com e-mail, hora e ação |
+| Colunas necessárias à auditoria (id, data, ação, tabela, registro, autor, user_id) | presentes |
+| Admin: e-mail do autor para equipe e removidos | presente em todas |
+| Admin e auditor: `cpf_hmac`/`cpf_hmacs` ou sequência de 64 hexadecimais no retorno | 0 (24 linhas históricas de `access_requests` conferidas) |
+
+**Tela real (navegador, Next local contra o projeto de testes; 21 de 21 aprovadas):** login pela tela do admin e do auditor, painel com contador vindo de `contar_auditoria` (202 e 203), `/auditoria` com 100 registros. Em ambos: nenhum e-mail de associado em qualquer parte do HTML da página (inclui blocos "Ver dados" abertos), nenhum `cpf_hmac`, sem erro de JavaScript. Auditor: banner "Visão do auditor", 3 ocorrências de "Associado (e-mail não exibido)", e-mail do administrador de teste visível como autor, e-mails exibidos só de equipe. Associado inativo: barrado no login e `/auditoria` redireciona para `/login`.
+
+**Integridade:** checksum MD5 das 191 linhas anteriores aos testes `cf5651dc5ed3995ddc8f0515279fc08f`, idêntico ao de antes da 0009; as 16 linhas históricas com `cpf_hmacs` intactas. Os testes só acrescentaram linhas novas (eventos de login e de alteração de perfil dos usuários de teste). Proprietários (15) e terrenos (11) inalterados.
+
+**Observações e limites:**
+- A tela exibe os 100 registros mais recentes; as 19 linhas de autores removidos não estão entre elas. Elas foram verificadas pela API (500 linhas).
+- O caso "autor associado COM e-mail gravado" não ocorre em dados reais (o banco grava e-mail nulo para associado). Ele continua provado pelo teste com linhas sintéticas em transação revertida (seção 5), e nesta rodada pelos 3 eventos reais de associado.
+- **Correção de registro:** o relatório anterior dizia que o cadastro público estava desligado nos dois projetos. Isso não havia sido verificado. A consulta pública de configuração do projeto de testes em 22/12 mostrou `disable_signup = false` (aberto). O principal não pôde ser consultado desta máquina e segue sem verificação.
+
+**Fechamento obrigatório pelo responsável (painel do Supabase de TESTES):** religar "Confirm email"; desligar "Allow new users to sign up"; apagar os 3 usuários `associacaoestancia25+aud-*`. As linhas de auditoria desses usuários permanecem (imutáveis) e passarão a aparecer como autor "removido" para o auditor.
+
+Scripts versionados em `tests/auditoria-http/` (sem senhas; só a chave publicável do projeto de testes).

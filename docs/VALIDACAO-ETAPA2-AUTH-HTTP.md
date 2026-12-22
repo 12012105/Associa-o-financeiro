@@ -14,3 +14,6 @@ Usuários de teste (criados pelo cadastro do Auth, senhas geradas e descartadas)
 - Os testes provam o ambiente de testes; o principal só tem a Etapa 1.
 - Advisors (segurança) sem mudança: 16 avisos intencionais de SECURITY DEFINER executável por authenticated; 3 funções de teste (t_falha, t_criar, t_aprovar) com search_path mutável e tabela _audit_antes sem RLS (resíduos de teste); proteção contra senhas vazadas desligada.
 - Achado: o cadastro público do Auth estava aberto no projeto de testes; confirmar que está FECHADO no principal.
+
+
+Atualização 22/12/2026: a validação HTTP autenticada da auditoria (admin e auditor) foi concluída; ver `docs/EVIDENCIAS-AUDITORIA-HISTORICA.md`, seção 7.
