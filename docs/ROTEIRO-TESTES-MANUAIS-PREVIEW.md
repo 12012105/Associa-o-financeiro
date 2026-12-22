@@ -1,0 +1,109 @@
+# Roteiro de testes manuais no Preview
+
+**Endereço fixo da branch:** https://associa-o-financeiro-256h-git-etapa2-telas-associacao-estancia.vercel.app
+(acesso pela conta da Vercel da equipe; ambiente de TESTES, dados fictícios, faixa "AMBIENTE DE TESTES" no topo)
+
+## Senhas
+Eu não tenho nem guardo as senhas. Elas são as que você definiu no Supabase de testes. Não as envie por aqui.
+Se esquecer alguma: no painel do Supabase de testes (Authentication, Users) apague e recrie o usuário com "Add user", marcando "Auto Confirm User", e me avise. Eu refaço o perfil e o vínculo.
+
+## Usuários
+| Perfil | Usuário | Entra em |
+|---|---|---|
+| Administrador | demo.admin@exemplo.invalid | Dashboard |
+| Tesoureiro | demo.tesoureiro@exemplo.invalid | Dashboard |
+| Leitor | demo.leitor@exemplo.invalid | Leituras (direto) |
+| Consulta | demo.consulta@exemplo.invalid | Dashboard |
+| Auditor | demo.auditor@exemplo.invalid | Dashboard |
+| Proprietário | demo.proprietario@exemplo.invalid | Portal |
+
+**Ordem sugerida:** Leitor, Tesoureiro, Proprietário, Tesoureiro de novo, Administrador, Consulta, Auditor.
+Fechar a competência é permanente no teste. Faça isso só no passo indicado.
+
+## 1. Leitor
+| Testar | Esperado |
+|---|---|
+| Entrar | Vai direto para Leituras. Menu só com Leituras |
+| Ver a tabela | Água em litros, energia em kWh. Nenhum valor em reais, nenhum proprietário |
+| Lançar leitura maior que a anterior | "Leituras salvas" |
+| Lançar leitura menor que a anterior | Recusa: "A leitura é menor que a anterior" |
+| Deixar um medidor vazio e salvar | Salva os outros; o vazio fica "pendente" |
+| Digitar /cobrancas, /terrenos ou /usuarios na barra | Volta ao painel/leituras, sem dados |
+
+## 2. Tesoureiro
+| Testar | Esperado |
+|---|---|
+| Menu | Sem "Usuários" e sem "Auditoria" |
+| Leituras | Só visualiza, sem campo para digitar |
+| Valores e tarifas | Mensalidade e água só leitura; pode informar tarifa de energia |
+| Fechamento do mês | Prévia com valores e pendências (ex.: terreno sem proprietário, medidor sem leitura) |
+| Fechar sem marcar "fechar mesmo com pendências" | Recusa informando o número de pendências |
+| Fechar marcando a caixa (**permanente**) | Cobranças geradas; competência "Fechada"; depois dá para abrir só o mês seguinte |
+| Pagamentos: rejeitar sem motivo | Recusa: "Informe a justificativa" |
+| Pagamentos: confirmar ou rejeitar com motivo | Confirma (cobrança Quitada) ou rejeita (volta Em aberto) |
+| Despesas: lançar | Fica "Aguardando"; não há botão Aprovar |
+| Digitar /usuarios ou /auditoria | Volta ao painel com aviso de sem permissão |
+
+## 3. Proprietário (ciclo de pagamento)
+| Testar | Esperado |
+|---|---|
+| Entrar | Vai ao Portal; menu só do portal (Painel, Cobranças, Pagamentos informados, Pendências, Situação por terreno) |
+| Cobranças | Apenas as do próprio terreno (mensalidades em aberto) |
+| "Informei o pagamento" em uma cobrança | Passa a "Aguardando conferência"; o botão some |
+| Depois de rejeitada pelo tesoureiro | Volta "Em aberto" mostrando o motivo; o botão volta |
+| Informar de novo e o tesoureiro confirmar | "Quitada"; sem novo informe |
+| Digitar /painel, /terrenos, /pagamentos | Volta ao portal |
+| Pendências / Situação por terreno | Sem multa nem juros; "Em dia" ou "Com atraso" |
+
+Repita o passo 2 (Pagamentos) logo depois do informe do proprietário.
+
+## 4. Administrador
+| Testar | Esperado |
+|---|---|
+| Dashboard | Totais em aberto, vencido, aguardando conferência, quitado |
+| Terrenos, abrir TESTE-A | Proprietários com histórico, contribuinte, medidores; formulários de trocar/adicionar |
+| Cadastrar terreno "ZZ-TESTE" e repetir o mesmo código | Cria; na repetição: "Já existe um terreno com esse código" |
+| Proprietários: cadastrar "Teste Roteiro" | Aparece na lista |
+| Bloquear/liberar acesso sem justificativa | Recusa |
+| Valores: novos valores para um mês já fechado | Recusa: "só valem a partir de uma competência ainda não fechada" |
+| Abrir competência pulando um mês | Recusa: "deve ser o mês seguinte à última" |
+| Despesas: aprovar a do tesoureiro | Fica "Aprovada" |
+| Despesas: lançar uma sua e tentar aprovar | Recusa: administrador não decide a própria despesa |
+| Estornar despesa aprovada sem justificativa | Recusa; com justificativa: "Estornada" |
+| Pagamentos: desfazer confirmação sem justificativa | Recusa; com justificativa: cobrança volta Em aberto, histórico preservado |
+| Solicitações | Lista; aprovar exige vincular ao proprietário e justificar |
+| Usuários | Lista com funções; alterar exige justificativa (**não altere o próprio admin**) |
+| Relatórios: cada um dos 6, depois "Imprimir / salvar PDF" | Mostra a tabela; o PDF sai sem menu lateral, com cabeçalho provisório da associação |
+| Auditoria | Cada ação acima aparece com nome legível e justificativa |
+
+## 5. Consulta
+| Testar | Esperado |
+|---|---|
+| Percorrer todas as telas do menu | Tudo visível, nenhum botão ou formulário de gravação |
+| Proprietários | Sem coluna de contato |
+| Relatórios e impressão | Funcionam |
+| /usuarios, /auditoria | Volta ao painel com aviso |
+
+## 6. Auditor
+| Testar | Esperado |
+|---|---|
+| Mesmo que Consulta | Somente leitura |
+| Auditoria | Acessa; registros com ação, data e justificativa |
+| E-mails na auditoria | Ocultos para proprietários; sem CPF completo em nenhum registro |
+| /usuarios | Volta ao painel com aviso |
+
+## Como anotar
+Para cada falha, mande: perfil, tela, o que fez, o que apareceu e o que esperava (uma foto da tela basta). Eu corrijo na `etapa2-telas` e confirmo.
+
+---
+
+# Depois dos testes: pendências para produção (nesta ordem)
+
+| # | Pendência | O que eu faço (só em teste) | O que preciso de você |
+|---|---|---|---|
+| 1 | Cadastro público real | Formulário gravando solicitação, CPF em HMAC no servidor, limite de tentativas, proteção contra robôs (Turnstile) | Criar o Turnstile (chaves) e decidir os campos exigidos |
+| 2 | Segurança e variáveis no Vercel | Lista exata das variáveis; checagem de que nada secreto vai ao navegador | Cadastrar `SUPABASE_SERVICE_ROLE_KEY` e `CPF_HMAC_KEY` direto no Vercel (escopo da branch de teste); nunca pelo chat |
+| 3 | E-mail próprio | Roteiro de configuração e textos dos e-mails | Escolher o provedor SMTP e o endereço remetente |
+| 4 | Importação de terrenos e proprietários | Modelo de planilha, validação e carga em lote só no teste, com relatório de erros | A planilha real (terrenos, proprietários, datas, medidores, leituras de referência) |
+| 5 | Relatórios oficiais | Cabeçalho e rodapé com os dados da associação | Nome, CNPJ, endereço, logo; decidir se PDF no servidor é necessário |
+| 6 | Implantação no Supabase principal | Plano passo a passo: backup, ordem das migrações 0002 a 0013, verificação, retorno | **Sua autorização expressa antes de qualquer alteração** |
