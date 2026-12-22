@@ -41,7 +41,11 @@ export default async function PortalPainel({ searchParams }: { searchParams: Pro
           ))}
           {abertas.length === 0 ? <p className="mute">Nenhuma cobrança em aberto. Obrigado!</p> : null}
         </div>
-        <p style={{ marginTop: 8 }}><Link className="btn sm sec" href={`/portal/cobrancas${somenteVer ? `?proprietario=${dono.id}` : ""}`}>Ver todas e informar pagamento</Link></p>
+        <p style={{ marginTop: 8 }}>
+          {somenteVer
+            ? <><Link className="btn sm sec" href={`/portal/cobrancas?proprietario=${dono.id}`}>Ver cobranças</Link> <span className="mute">Visualização somente leitura</span></>
+            : <Link className="btn sm sec" href="/portal/cobrancas">Ver minhas cobranças</Link>}
+        </p>
       </div>
     </div>
   );

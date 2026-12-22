@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import type { Papel } from "@/lib/papeis";
+import { PAPEIS, type Papel } from "@/lib/papeis";
 
 export type Perfil = {
   id: string;
@@ -34,7 +34,7 @@ export const getUsuarioAtual = cache(async () => {
 // precisa estar também em cada página.
 export async function exigirUsuario() {
   const atual = await getUsuarioAtual();
-  if (!atual || !atual.perfil.active) {
+  if (!atual || !atual.perfil.active || !(PAPEIS as readonly string[]).includes(atual.perfil.role)) {
     redirect("/api/sair?motivo=inativo");
   }
   return atual;

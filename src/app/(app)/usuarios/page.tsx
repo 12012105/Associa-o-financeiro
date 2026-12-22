@@ -45,12 +45,12 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
             <br />
             <span className="mute">{u.email}</span>
           </span>,
-          ROTULO_PAPEL[u.role] ?? u.role,
+          (u.role as string) === "view" ? "Consulta (descontinuado)" : (ROTULO_PAPEL[u.role] ?? u.role),
           <Pill key="s" situacao={u.active ? "ativo" : "inativo"} />,
           <Form key="a" action={alterarUsuario} voltar="/usuarios" rotulo="Salvar" variante="sec" pequeno>
             <input type="hidden" name="user" value={u.id} />
             <select name="role" defaultValue={u.role} aria-label="Função">
-              {PAPEIS.map((p) => <option key={p} value={p}>{ROTULO_PAPEL[p]}</option>)}
+              {PAPEIS.filter((p) => p !== "associado").map((p) => <option key={p} value={p}>{ROTULO_PAPEL[p]}</option>)}
             </select>
             <select name="ativo" defaultValue={u.active ? "sim" : "nao"} aria-label="Situação">
               <option value="sim">Ativo</option>
@@ -75,7 +75,6 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
           linhas={[
             ["Administrador", "Altera", "Sim", "Altera", "Sim"],
             ["Tesoureiro", "Consulta", "Sim", "Altera", "Não"],
-            ["Consulta", "Consulta", "Não", "Consulta", "Não"],
             ["Auditor", "Consulta", "Não", "Consulta", "Sim"],
             ["Operador de leituras", "Não", "Não", "Não", "Não"],
           ]}

@@ -22,7 +22,7 @@ function mesAnterior(ref: string): string {
 }
 
 export default async function Leituras({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
-  const { perfil } = await exigirPapel(["admin", "leitor", "treasurer", "view", "auditor"]);
+  const { perfil } = await exigirPapel(["admin", "leitor", "treasurer", "auditor"]);
   const { ok, erro } = await searchParams;
   const supabase = await createClient();
   const { data: comp } = await supabase.from("competencias").select("id, ref, status").order("ref", { ascending: false }).limit(1).maybeSingle();

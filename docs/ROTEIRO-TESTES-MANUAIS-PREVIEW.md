@@ -13,11 +13,11 @@ Se esquecer alguma: no painel do Supabase de testes (Authentication, Users) apag
 | Administrador | demo.admin@exemplo.invalid | Dashboard |
 | Tesoureiro | demo.tesoureiro@exemplo.invalid | Dashboard |
 | Leitor | demo.leitor@exemplo.invalid | Leituras (direto) |
-| Consulta | demo.consulta@exemplo.invalid | Dashboard |
 | Auditor | demo.auditor@exemplo.invalid | Dashboard |
-| Proprietário | demo.proprietario@exemplo.invalid | Portal |
+| Proprietário 1 | demo.proprietario@exemplo.invalid | Portal |
+| Proprietário 2 | demo.proprietario2@exemplo.invalid | Portal (sem cobranças ainda) |
 
-**Ordem sugerida:** Leitor, Tesoureiro, Proprietário, Tesoureiro de novo, Administrador, Consulta, Auditor.
+**Ordem sugerida:** Leitor, Tesoureiro, Proprietário, Tesoureiro de novo, Administrador, Auditor.
 Fechar a competência é permanente no teste. Faça isso só no passo indicado.
 
 ## 1. Leitor
@@ -76,21 +76,25 @@ Repita o passo 2 (Pagamentos) logo depois do informe do proprietário.
 | Relatórios: cada um dos 6, depois "Imprimir / salvar PDF" | Mostra a tabela; o PDF sai sem menu lateral, com cabeçalho provisório da associação |
 | Auditoria | Cada ação acima aparece com nome legível e justificativa |
 
-## 5. Consulta
-| Testar | Esperado |
-|---|---|
-| Percorrer todas as telas do menu | Tudo visível, nenhum botão ou formulário de gravação |
-| Proprietários | Sem coluna de contato |
-| Relatórios e impressão | Funcionam |
-| /usuarios, /auditoria | Volta ao painel com aviso |
+## 5. Perfil Consulta (descontinuado)
+O perfil Consulta foi retirado. Os usuários `demo.consulta` e `t-consulta` estão inativos e não entram mais. A transparência agora fica no portal (item 7).
 
 ## 6. Auditor
 | Testar | Esperado |
 |---|---|
-| Mesmo que Consulta | Somente leitura |
+| Percorrer todas as telas do menu | Tudo visível, nenhum botão ou formulário de gravação |
 | Auditoria | Acessa; registros com ação, data e justificativa |
 | E-mails na auditoria | Ocultos para proprietários; sem CPF completo em nenhum registro |
 | /usuarios | Volta ao painel com aviso |
+
+## 7. Portal: Minha situação e Transparência
+| Testar | Esperado |
+|---|---|
+| Entrar como Proprietário 1, abrir o Painel | Botão "Ver minhas cobranças"; menu com "Minha situação" e "Transparência da associação" |
+| Extrato | Todas as cobranças, inclusive quitadas, com data da confirmação |
+| Resumo financeiro | Só totais (arrecadado, despesas, saldo, em aberto, vencido, % inadimplência, evolução mensal); sem terrenos, nomes ou quem deve |
+| Entrar como Proprietário 2 | Vê o mesmo resumo e nenhuma cobrança do Proprietário 1 |
+| Administrador em "Portal" | Painel só mostra "Visualização somente leitura", sem informar pagamento |
 
 ## Como anotar
 Para cada falha, mande: perfil, tela, o que fez, o que apareceu e o que esperava (uma foto da tela basta). Eu corrijo na `etapa2-telas` e confirmo.
