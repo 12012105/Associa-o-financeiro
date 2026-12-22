@@ -11,7 +11,7 @@ Data: 22/12/2026. Projeto de testes uydymhriybxrgdthrekx. Nada no principal, na 
 ## 2. Solução aplicada (migração 0009, só no banco de testes)
 Sem alterar nem apagar nenhuma linha:
 1. `authenticated`, `anon` e PUBLIC perderam SELECT na tabela `audit_log` (REST e consulta direta passam a negar).
-2. Criadas as funções `listar_auditoria(p_limite, p_antes)` e `contar_auditoria()`, SECURITY DEFINER, `search_path` vazio, que só respondem a admin e auditor e devolvem `old_data`, `new_data` e `details` já mascarados (`mascarar_dados_pessoais`: remove `cpf_hmac` e `cpf_hmacs`, oculta e-mail e telefone dos dados). A coluna `user_email` do autor continua visível (quem fez a ação).
+2. Criadas as funções `listar_auditoria(p_limite, p_antes)` e `contar_auditoria()` (a `listar_auditoria` foi refeita na 0010, seção 5), SECURITY DEFINER, `search_path` vazio, que só respondem a admin e auditor e devolvem `old_data`, `new_data` e `details` já mascarados (`mascarar_dados_pessoais`: remove `cpf_hmac` e `cpf_hmacs`, oculta e-mail e telefone dos dados). A coluna `user_email` do autor continua visível (quem fez a ação).
 3. Execução das funções: só `authenticated` (revogado de anon e PUBLIC).
 4. A política RLS `audit_log_select` e os gatilhos de imutabilidade ficam como defesa adicional.
 5. App: a tela Auditoria e o contador do Painel passaram a usar essas funções.
@@ -35,3 +35,31 @@ Sem alterar nem apagar nenhuma linha:
 - Não repeti o teste com login real por HTTP (não há usuários de teste com senha conhecida por mim; ver decisão D6). A prova com sessão autenticada é a simulação de perfil no banco, que é o mesmo mecanismo de RLS e permissões.
 - As 16 linhas antigas continuam existindo no banco de testes (a auditoria é imutável). Elas não são mais alcançáveis por nenhum perfil de aplicação. Quem tem acesso administrativo ao banco (painel Supabase / chave de proprietário) ainda as enxerga; como são valores fictícios, não há ação necessária. Se quiser removê-las no banco de testes, apresento antes uma proposta técnica e só executo com sua autorização.
 - No principal: a 0008 e a 0009 devem entrar junto com a Etapa 2, antes de qualquer dado real, e passam por autorização separada.
+
+## 5. Complemento: e-mail do AUTOR do evento (migração 0010)
+Pendência apontada na revisão: `listar_auditoria` devolvia `user_email` sem filtro, e a tela só o exibia. A correção está no SQL, não no React.
+
+**Regra aplicada na função (`listar_auditoria`, migração 0010):**
+- Administrador: recebe o e-mail registrado (permitido pela regra de acesso do admin).
+- Auditor: recebe `user_email` somente quando o autor tem perfil atual de equipe (admin, tesoureiro, consulta, auditor, leitor) e o e-mail não coincide com o de nenhum associado. Autor associado, autor removido (sem perfil atual) ou não classificável: `NULL`.
+- Identificação preservada sem e-mail: `user_id` (uuid) e nova coluna `autor_papel` (`admin`, `treasurer`, `view`, `auditor`, `leitor`, `associado`, `removido` ou `sistema`).
+- Dados (`old_data`, `new_data`, `details`): para o auditor, além da máscara por chave da 0008, qualquer texto no formato de e-mail vira `[e-mail oculto]`, mesmo em chaves não previstas (função auxiliar `ocultar_emails_json`, sem permissão de execução para usuários).
+- Investigação prévia: nenhuma linha existente tinha autor associado com e-mail (0 casos); 19 linhas têm e-mail de autores que eram equipe e cujo perfil foi apagado (usuários de teste `+http-*`). Pela regra, o auditor passa a ver essas como `removido`, sem e-mail; o admin continua vendo.
+
+**Testes (linhas sintéticas inseridas dentro de transação revertida, fictícias, com autor admin, funcionário, associado, usuário removido e sistema):**
+| Autor do evento | Admin recebe | Auditor recebe |
+|---|---|---|
+| administrador | e-mail | e-mail |
+| funcionário (tesoureiro) | e-mail | e-mail |
+| associado (e-mail gravado na linha) | e-mail | **NULL** (`autor_papel=associado`) |
+| usuário removido | e-mail | **NULL** (`autor_papel=removido`) |
+| sistema (sem autor) | NULL | NULL (`autor_papel=sistema`) |
+| e-mail de associado dentro de `new_data` | permanece (admin pode ler) | `[e-mail oculto]` |
+- Varredura do retorno inteiro (500 linhas): linhas contendo e-mail de algum associado: admin 3 (as linhas de teste, permitido), **auditor 0**.
+- Execução: `anon` não executa; `authenticated` executa `listar_auditoria`; a função auxiliar não é executável por usuários; a tabela continua sem SELECT para `authenticated`.
+
+**Tela:** a lista foi extraída para `src/components/ListaAuditoria.tsx` e só exibe o que a função devolve; quando `user_email` vem nulo mostra "Associado (e-mail não exibido)", "Usuário removido (e-mail não exibido)" ou "Sistema". Teste de renderização da tela com os retornos reais da função (cópia idêntica do componente, `renderToStaticMarkup`): na visão do auditor, e-mails de associado/removido na tela = 0, rótulos corretos, e-mail de equipe visível, e-mail dentro dos dados oculto; na visão do admin os e-mails aparecem (regra permitida). `tsc` sem erros e `next build` concluído.
+
+**Integridade depois da 0010:** checksum MD5 da auditoria `cf5651dc5ed3995ddc8f0515279fc08f` com 191 linhas, idêntico ao de antes da 0009; as 16 linhas históricas com `cpf_hmacs` seguem intactas. Observação: os testes revertidos consomem números da sequência, então os ids da auditoria têm lacunas (maior id 225 com 191 linhas); isso não indica linha apagada, pois a soma de verificação das linhas existentes não mudou.
+
+**Limite:** a tela foi testada por renderização do componente com os dados reais devolvidos pela função; a página completa com login real não foi exercitada (sem usuários de teste com senha conhecida por mim, decisão D6).

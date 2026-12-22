@@ -87,4 +87,4 @@ Contatos (e-mail e telefone) nunca aparecem em relatórios para consulta e audit
 
 ## 5. Próximos passos (só depois da sua aprovação formal)
 1. Você confirma as regras da seção 2, a lista das seções 3 e 4 e a pergunta do domínio.
-2. Eu inicio a Fase 0 (migração 0010 de privilégios padrão, camada de servidor segura) e depois o M1, com commit e push por tarefa e relatório por módulo.
+2. Eu inicio a Fase 0 (migração 0011 de privilégios padrão, camada de servidor segura) e depois o M1, com commit e push por tarefa e relatório por módulo.
