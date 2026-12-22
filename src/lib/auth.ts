@@ -43,7 +43,7 @@ export async function exigirUsuario() {
 export async function exigirPapel(papeis: readonly Papel[]) {
   const atual = await exigirUsuario();
   if (!papeis.includes(atual.perfil.role)) {
-    redirect("/painel?aviso=sem-permissao");
+    redirect(atual.perfil.role === "associado" ? "/portal" : "/painel?aviso=sem-permissao");
   }
   return atual;
 }

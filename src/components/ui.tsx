@@ -1,21 +1,34 @@
 import type { ReactNode } from "react";
-import { rotuloSituacao } from "@/lib/demo/formato";
+import { hojeISO, rotulo } from "@/lib/formato";
 
 const COR: Record<string, string> = {
   liberado: "ok",
   pendente: "warn",
   bloqueado: "bad",
-  paga: "ok",
+  quitada: "ok",
   aberta: "warn",
+  aguardando: "n",
   vencida: "bad",
+  confirmado: "ok",
+  rejeitado: "bad",
+  desfeito: "n",
   aprovada: "ok",
   rejeitada: "bad",
+  estornada: "n",
+  em_preparacao: "warn",
+  fechada: "ok",
   ativo: "ok",
   inativo: "n",
 };
 
 export function Pill({ situacao }: { situacao: string }) {
-  return <span className={`pill ${COR[situacao] ?? "n"}`}>{rotuloSituacao(situacao)}</span>;
+  return <span className={`pill ${COR[situacao] ?? "n"}`}>{rotulo(situacao)}</span>;
+}
+
+// Situação de uma cobrança: "em aberto" passa a "vencida" depois do vencimento.
+export function SituacaoCobranca({ situacao, vencimento }: { situacao: string; vencimento: string }) {
+  const vencida = situacao === "aberta" && vencimento < hojeISO();
+  return <Pill situacao={vencida ? "vencida" : situacao} />;
 }
 
 export function Cabecalho({
@@ -38,19 +51,20 @@ export function Cabecalho({
   );
 }
 
-export function AvisoPrevia({ children }: { children?: ReactNode }) {
+export function Aviso({ children, tipo }: { children: ReactNode; tipo?: "warn" | "bad" }) {
   return (
-    <div className="note warn" style={{ marginBottom: 12 }}>
-      <b>Demonstração.</b>{" "}
-      {children ?? "Esta tela usa dados fictícios e não grava nada."}
+    <div className={`note ${tipo ?? ""}`} style={{ marginBottom: 12 }}>
+      {children}
     </div>
   );
 }
 
-export function Aviso({ children }: { children: ReactNode }) {
+// Mensagem de retorno das ações (?ok=... ou ?erro=...).
+export function Retorno({ ok, erro }: { ok?: string; erro?: string }) {
+  if (!ok && !erro) return null;
   return (
-    <div className="note" style={{ marginBottom: 12 }}>
-      {children}
+    <div className={`note ${erro ? "bad" : "okmsg"}`} role={erro ? "alert" : "status"} style={{ marginBottom: 12 }}>
+      {erro ?? ok}
     </div>
   );
 }
@@ -71,8 +85,8 @@ export function Tabela({
       <table>
         <thead>
           <tr>
-            {colunas.map((c) => (
-              <th key={c.titulo} className={`${c.direita ? "r" : ""} ${c.ocultarNoCelular ? "hide-m" : ""}`}>
+            {colunas.map((c, i) => (
+              <th key={`${c.titulo}-${i}`} className={`${c.direita ? "r" : ""} ${c.ocultarNoCelular ? "hide-m" : ""}`}>
                 {c.titulo}
               </th>
             ))}
@@ -106,7 +120,7 @@ export function Tabela({
 }
 
 export function Kpi({
-  rotulo,
+  rotulo: titulo,
   valor,
   detalhe,
   cor,
@@ -118,11 +132,38 @@ export function Kpi({
 }) {
   return (
     <div className="card kpi">
-      <div className="l">{rotulo}</div>
+      <div className="l">{titulo}</div>
       <div className="n" style={cor ? { color: `var(--${cor})` } : undefined}>
         {valor}
       </div>
       {detalhe ? <div className="d mute">{detalhe}</div> : null}
     </div>
+  );
+}
+
+// Formulário em linha com botão. `voltar` é o caminho para onde a ação retorna.
+export function Form({
+  action,
+  voltar,
+  children,
+  rotulo: textoBotao,
+  variante,
+  pequeno,
+}: {
+  action: (fd: FormData) => Promise<void>;
+  voltar: string;
+  children?: ReactNode;
+  rotulo: string;
+  variante?: "sec" | "bad";
+  pequeno?: boolean;
+}) {
+  return (
+    <form action={action} className="inline">
+      <input type="hidden" name="voltar" value={voltar} />
+      {children}
+      <button type="submit" className={`btn ${pequeno ? "sm" : ""} ${variante ?? ""}`}>
+        {textoBotao}
+      </button>
+    </form>
   );
 }

@@ -3,121 +3,79 @@ import { redirect } from "next/navigation";
 import { exigirUsuario } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { DESCRICAO_PAPEL, ROTULO_PAPEL } from "@/lib/papeis";
-import { AvisoPrevia, Cabecalho, Kpi } from "@/components/ui";
-import {
-  cobrancas,
-  pagamentos,
-  proprietarios,
-  solicitacoes,
-  somar,
-  totaisPorMes,
-} from "@/lib/demo/dados";
-import { brl } from "@/lib/demo/formato";
+import { Aviso, Cabecalho, Kpi } from "@/components/ui";
+import { brl, hojeISO, mesCurto, somar } from "@/lib/formato";
 
-export default async function Painel({
-  searchParams,
-}: {
-  searchParams: Promise<{ aviso?: string }>;
-}) {
+type Cob = { valor: string; situacao: string; vencimento: string; competencia_id: string; competencias: { ref: string } | null };
+
+export default async function Painel({ searchParams }: { searchParams: Promise<{ aviso?: string }> }) {
   const { perfil } = await exigirUsuario();
   const { aviso } = await searchParams;
   if (perfil.role === "leitor") redirect("/leituras");
+  if (perfil.role === "associado") redirect("/portal");
   const supabase = await createClient();
+  const hoje = hojeISO();
 
-  // Dados REAIS da Etapa 1 (somente leitura, respeitando as regras do banco).
-  const [totalUsuarios, usuariosAtivos] = await Promise.all([
-    supabase.from("profiles").select("id", { count: "exact", head: true }),
-    supabase.from("profiles").select("id", { count: "exact", head: true }).eq("active", true),
+  const [cob, sol, desp, comp, aud] = await Promise.all([
+    supabase.from("cobrancas").select("valor, situacao, vencimento, competencia_id, competencias(ref)").limit(5000),
+    supabase.from("access_requests").select("id", { count: "exact", head: true }).eq("status", "pendente"),
+    supabase.from("despesas").select("id", { count: "exact", head: true }).eq("status", "aguardando"),
+    supabase.from("competencias").select("ref, status").order("ref", { ascending: false }).limit(1).maybeSingle(),
+    perfil.role === "admin" || perfil.role === "auditor" ? supabase.rpc("contar_auditoria") : Promise.resolve(null),
   ]);
-  const veAuditoria = perfil.role === "admin" || perfil.role === "auditor";
-  const totalAuditoria = veAuditoria
-    ? await supabase.rpc("contar_auditoria")
-    : null;
+  const lista = (cob.data ?? []) as unknown as Cob[];
+  const abertas = lista.filter((c) => c.situacao === "aberta");
+  const vencidas = abertas.filter((c) => c.vencimento < hoje);
+  const aguardando = lista.filter((c) => c.situacao === "aguardando");
+  const quitadas = lista.filter((c) => c.situacao === "quitada");
+  const ultima = comp.data as unknown as { ref: string; status: string } | null;
 
-  const meses = totaisPorMes();
-  const maximo = Math.max(...meses.flatMap((m) => [m.pago, m.aberto]), 1);
-  const emAberto = somar(cobrancas.filter((c) => c.situacao !== "paga").map((c) => c.valor));
-  const vencido = somar(cobrancas.filter((c) => c.situacao === "vencida").map((c) => c.valor));
-  const inadimplentes = new Set(
-    cobrancas.filter((c) => c.situacao === "vencida").map((c) => c.proprietarioId),
-  ).size;
-  const pendentes = solicitacoes.filter((s) => s.situacao === "pendente").length;
-  const pagosDezembro = pagamentos.filter((p) => p.referencia.startsWith("Dezembro"));
+  const porMes = new Map<string, { pago: number; aberto: number }>();
+  for (const c of lista) {
+    const k = c.competencias?.ref ?? "";
+    const m = porMes.get(k) ?? { pago: 0, aberto: 0 };
+    if (c.situacao === "quitada") m.pago += Number(c.valor);
+    else m.aberto += Number(c.valor);
+    porMes.set(k, m);
+  }
+  const meses = [...porMes.entries()].sort().slice(-6);
+  const maximo = Math.max(...meses.flatMap(([, m]) => [m.pago, m.aberto]), 1);
 
   return (
     <div>
-      {aviso === "sem-permissao" ? (
-        <div className="note warn" role="alert" style={{ marginBottom: 12 }}>
-          Você não tem permissão para acessar essa página.
-        </div>
-      ) : null}
-
-      <Cabecalho
-        titulo={`Olá, ${perfil.full_name || perfil.email}`}
-        subtitulo={`Seu perfil: ${ROTULO_PAPEL[perfil.role]}. ${DESCRICAO_PAPEL[perfil.role]}`}
-      />
-
-      <div className="card">
-        <h2>Dados reais do sistema (Etapa 1)</h2>
-        <div className="grid">
-          <Kpi
-            rotulo="Usuários visíveis para você"
-            valor={totalUsuarios.count ?? "—"}
-            detalhe={`${usuariosAtivos.count ?? "—"} ativos`}
-          />
-          {totalAuditoria ? (
-            <Kpi rotulo="Registros de auditoria" valor={totalAuditoria.data ?? "—"} detalhe="imutáveis" />
-          ) : null}
-        </div>
-        <p className="mute" style={{ marginTop: 8 }}>
-          Leitura direta do banco, com as permissões do seu perfil. Nenhuma gravação é feita nesta tela.
-        </p>
-      </div>
-
-      <div className="gap" />
-      <AvisoPrevia>Os indicadores abaixo são de exemplo (dezembro de 2026).</AvisoPrevia>
+      {aviso === "sem-permissao" ? <Aviso tipo="bad">Você não tem permissão para acessar essa página.</Aviso> : null}
+      <Cabecalho titulo={`Olá, ${perfil.full_name || perfil.email}`} subtitulo={`Seu perfil: ${ROTULO_PAPEL[perfil.role]}. ${DESCRICAO_PAPEL[perfil.role]}`} />
       <div className="grid">
-        <Kpi rotulo="Arrecadado em dezembro" valor={brl(meses[2]?.pago ?? 0)} detalhe={`${pagosDezembro.length} pagamentos`} />
-        <Kpi rotulo="Em aberto (total)" valor={brl(emAberto)} detalhe={`${cobrancas.filter((c) => c.situacao !== "paga").length} cobranças`} />
-        <Kpi rotulo="Vencido" valor={brl(vencido)} cor="bad" detalhe={`${inadimplentes} proprietários inadimplentes`} />
-        <Kpi
-          rotulo="Solicitações pendentes"
-          valor={pendentes}
-          detalhe={<Link href="/solicitacoes" style={{ color: "var(--brand)" }}>Analisar agora</Link>}
-        />
+        <Kpi rotulo="Em aberto" valor={brl(somar(abertas.map((c) => c.valor)))} detalhe={`${abertas.length} cobrança(s)`} />
+        <Kpi rotulo="Vencido" valor={brl(somar(vencidas.map((c) => c.valor)))} cor={vencidas.length ? "bad" : undefined} detalhe={`${vencidas.length} cobrança(s)`} />
+        <Kpi rotulo="Aguardando conferência" valor={aguardando.length} detalhe={<Link href="/pagamentos" style={{ color: "var(--brand)" }}>Conferir</Link>} />
+        <Kpi rotulo="Quitado" valor={brl(somar(quitadas.map((c) => c.valor)))} cor="ok" detalhe={`${quitadas.length} cobrança(s)`} />
       </div>
       <div className="gap" />
       <div className="grid2">
         <div className="card">
-          <h2>Arrecadado e em aberto por mês</h2>
-          <div className="bars" role="img" aria-label="Gráfico de arrecadado e em aberto por mês">
-            {meses.map((m) => (
-              <div className="b" key={m.nome}>
+          <h2>Quitado e em aberto por mês</h2>
+          <div className="bars" role="img" aria-label="Quitado e em aberto por mês">
+            {meses.map(([ref, m]) => (
+              <div className="b" key={ref}>
                 <div className="pares">
                   <div className="col" style={{ height: `${Math.round((m.pago / maximo) * 100)}%` }} />
                   <div className="col o" style={{ height: `${Math.round((m.aberto / maximo) * 100)}%` }} />
                 </div>
-                <span>{m.nome}</span>
+                <span>{mesCurto(ref)}</span>
               </div>
             ))}
           </div>
-          <p className="mute">Azul: pago · Laranja: em aberto</p>
+          <p className="mute">Azul: quitado · Laranja: em aberto</p>
         </div>
         <div className="card">
           <h2>Precisa de atenção</h2>
           <div className="list">
-            <div className="item">
-              <span>{pendentes} solicitações de acesso aguardando análise</span>
-              <Link className="btn sm sec" href="/solicitacoes">Abrir</Link>
-            </div>
-            <div className="item">
-              <span>{inadimplentes} proprietários com cobrança vencida</span>
-              <Link className="btn sm sec" href="/cobrancas">Ver</Link>
-            </div>
-            <div className="item">
-              <span>{proprietarios.filter((p) => p.situacao === "bloqueado").length} acesso ao portal bloqueado</span>
-              <Link className="btn sm sec" href="/proprietarios">Ver</Link>
-            </div>
+            <div className="item"><span>Competência atual: {ultima ? `${mesCurto(ultima.ref)} (${ultima.status === "fechada" ? "fechada" : "em preparação"})` : "nenhuma"}</span><Link className="btn sm sec" href="/competencias">Abrir</Link></div>
+            <div className="item"><span>{sol.count ?? 0} solicitação(ões) de acesso</span><Link className="btn sm sec" href="/solicitacoes">Ver</Link></div>
+            <div className="item"><span>{desp.count ?? 0} despesa(s) aguardando aprovação</span><Link className="btn sm sec" href="/despesas">Ver</Link></div>
+            <div className="item"><span>{vencidas.length} cobrança(s) vencida(s)</span><Link className="btn sm sec" href="/cobrancas?s=vencida">Ver</Link></div>
+            {aud ? <div className="item"><span>{String(aud.data ?? "—")} registros de auditoria</span><Link className="btn sm sec" href="/auditoria">Ver</Link></div> : null}
           </div>
         </div>
       </div>

@@ -1,0 +1,82 @@
+const MOEDA = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+const NUMERO = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 3 });
+
+export function brl(valor: number | string | null | undefined): string {
+  return MOEDA.format(Number(valor ?? 0));
+}
+
+export function numero(valor: number | string | null | undefined): string {
+  return valor === null || valor === undefined ? "—" : NUMERO.format(Number(valor));
+}
+
+// "2026-12-10" -> "10/12/2026" (sem fuso horário)
+export function dataBR(iso: string | null | undefined): string {
+  if (!iso) return "—";
+  const [a, m, d] = iso.slice(0, 10).split("-");
+  return `${d}/${m}/${a}`;
+}
+
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+
+// "2026-12-01" -> "dezembro de 2026"
+export function mesAno(ref: string | null | undefined): string {
+  if (!ref) return "—";
+  const [a, m] = ref.split("-");
+  return `${MESES[Number(m) - 1]} de ${a}`;
+}
+
+// "2026-12-01" -> "12/2026"
+export function mesCurto(ref: string | null | undefined): string {
+  if (!ref) return "—";
+  const [a, m] = ref.split("-");
+  return `${m}/${a}`;
+}
+
+// Data e hora no horário de Brasília.
+export function dataHoraBR(iso: string | null | undefined): string {
+  if (!iso) return "—";
+  return new Date(iso).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" });
+}
+
+// Hoje (AAAA-MM-DD) no horário de Brasília.
+export function hojeISO(): string {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Sao_Paulo" }).format(new Date());
+}
+
+// Primeiro dia do mês seguinte a uma referência AAAA-MM-01.
+export function proximoMes(ref: string): string {
+  const [a, m] = ref.split("-").map(Number);
+  const d = new Date(Date.UTC(a, m, 1));
+  return d.toISOString().slice(0, 10);
+}
+
+export function somar(valores: Array<number | string | null | undefined>): number {
+  return Math.round(valores.reduce<number>((t, v) => t + Number(v ?? 0), 0) * 100) / 100;
+}
+
+const ROTULOS: Record<string, string> = {
+  aberta: "Em aberto",
+  aguardando: "Aguardando conferência",
+  quitada: "Quitada",
+  vencida: "Vencida",
+  confirmado: "Confirmado",
+  rejeitado: "Rejeitado",
+  desfeito: "Desfeito",
+  aprovada: "Aprovada",
+  rejeitada: "Rejeitada",
+  estornada: "Estornada",
+  em_preparacao: "Em preparação",
+  fechada: "Fechada",
+  liberado: "Liberado",
+  pendente: "Pendente",
+  bloqueado: "Bloqueado",
+  ativo: "Ativo",
+  inativo: "Inativo",
+  mensalidade: "Mensalidade",
+  agua: "Água",
+  energia: "Energia",
+};
+
+export function rotulo(s: string): string {
+  return ROTULOS[s] ?? s.charAt(0).toUpperCase() + s.slice(1);
+}

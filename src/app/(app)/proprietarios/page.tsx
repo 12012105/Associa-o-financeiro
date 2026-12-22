@@ -1,37 +1,80 @@
 import { exigirPapel } from "@/lib/auth";
 import { PAPEIS_EQUIPE } from "@/lib/papeis";
-import { PODE_VER_CONTATOS } from "@/lib/papeis";
-import { AvisoPrevia, Cabecalho } from "@/components/ui";
-import { ListaProprietarios } from "@/components/ListaProprietarios";
-import { BotaoPrevia } from "@/components/BotaoPrevia";
-import { proprietarios, terrenosDoProprietario } from "@/lib/demo/dados";
+import { createClient } from "@/lib/supabase/server";
+import { Aviso, Cabecalho, Form, Pill, Retorno, Tabela } from "@/components/ui";
+import { cadastrarProprietario, alterarAcesso } from "./actions";
 
-export default async function Proprietarios() {
+type Dono = {
+  id: string; full_name: string; active: boolean; portal_status: string; profile_id: string | null;
+  owner_contacts: { email: string | null; phone: string | null } | null;
+  lot_owners: { valid_to: string | null; lots: { code: string } | null }[];
+};
+
+export default async function Proprietarios({ searchParams }: { searchParams: Promise<{ q?: string; ok?: string; erro?: string }> }) {
   const { perfil } = await exigirPapel(PAPEIS_EQUIPE);
-  const itens = proprietarios.map((p) => ({
-    id: p.id,
-    nome: p.nome,
-    cpfFinal: p.cpfFinal,
-    situacao: p.situacao,
-    terrenos: terrenosDoProprietario(p.id),
-    email: p.email,
-    telefone: p.telefone,
-  }));
-  const podeEditar = perfil.role === "admin";
-  const verContatos = PODE_VER_CONTATOS.includes(perfil.role);
+  const { q = "", ok, erro } = await searchParams;
+  const supabase = await createClient();
+  let consulta = supabase
+    .from("owners")
+    .select("id, full_name, active, portal_status, profile_id, owner_contacts(email, phone), lot_owners(valid_to, lots(code))")
+    .order("full_name");
+  if (q) consulta = consulta.ilike("full_name", `%${q}%`);
+  const { data, error } = await consulta;
+  const donos = (data ?? []) as unknown as Dono[];
+  const verContatos = perfil.role === "admin" || perfil.role === "treasurer";
+  const admin = perfil.role === "admin";
 
   return (
     <div>
-      <Cabecalho
-        titulo="Proprietários"
-        subtitulo="Somente proprietários de terrenos podem ter acesso ao portal."
-        acao={podeEditar ? <BotaoPrevia>Cadastrar proprietário</BotaoPrevia> : undefined}
+      <Cabecalho titulo="Proprietários" subtitulo={`${donos.length} cadastrado(s). CPF só aparece como final, nunca completo.`} />
+      <Retorno ok={ok} erro={erro} />
+      {error ? <Aviso tipo="bad">Não foi possível carregar os proprietários.</Aviso> : null}
+      <form method="get" className="tools">
+        <input name="q" defaultValue={q} placeholder="Buscar por nome" aria-label="Buscar por nome" />
+        <button type="submit" className="btn sm">Buscar</button>
+      </form>
+      <Tabela
+        colunas={[
+          { titulo: "Nome" },
+          { titulo: "Terrenos" },
+          ...(verContatos ? [{ titulo: "Contato", ocultarNoCelular: true }] : []),
+          { titulo: "Portal" },
+          ...(admin ? [{ titulo: "" }] : []),
+        ]}
+        linhas={donos.map((d) => [
+          <b key="n">{d.full_name}</b>,
+          d.lot_owners.filter((l) => !l.valid_to).map((l) => l.lots?.code).filter(Boolean).join(", ") || <span key="s" className="mute">nenhum</span>,
+          ...(verContatos ? [<span key="c" className="mute">{d.owner_contacts?.email ?? d.owner_contacts?.phone ?? "—"}</span>] : []),
+          <span key="p">
+            <Pill situacao={d.portal_status} />
+            {!d.profile_id && d.portal_status === "liberado" ? <><br /><span className="mute">sem usuário vinculado</span></> : null}
+          </span>,
+          ...(admin
+            ? [
+                <Form key="a" action={alterarAcesso} voltar="/proprietarios" rotulo={d.portal_status === "bloqueado" ? "Liberar" : "Bloquear"} variante={d.portal_status === "bloqueado" ? "sec" : "bad"} pequeno>
+                  <input type="hidden" name="owner" value={d.id} />
+                  <input type="hidden" name="status" value={d.portal_status === "bloqueado" ? "liberado" : "bloqueado"} />
+                  <input name="justificativa" placeholder="Justificativa" required aria-label="Justificativa" />
+                </Form>,
+              ]
+            : []),
+        ])}
+        vazio="Nenhum proprietário encontrado."
       />
-      <AvisoPrevia>
-        Cadastro fictício. O CPF nunca é guardado por inteiro: só o final e uma impressão criptográfica.
-        {perfil.role === "admin" ? "" : " Você está em modo somente leitura."}
-      </AvisoPrevia>
-      <ListaProprietarios itens={itens} verContatos={verContatos} podeEditar={podeEditar} />
+      {admin ? (
+        <>
+          <div className="gap" />
+          <div className="card">
+            <h2>Cadastrar proprietário</h2>
+            <Form action={cadastrarProprietario} voltar="/proprietarios" rotulo="Cadastrar">
+              <input name="nome" placeholder="Nome completo" required aria-label="Nome completo" />
+              <input name="email" type="email" placeholder="E-mail (opcional)" aria-label="E-mail" />
+              <input name="telefone" placeholder="Telefone (opcional)" aria-label="Telefone" />
+            </Form>
+            <p className="mute">O CPF é informado pelo próprio proprietário no cadastro público e guardado apenas de forma criptografada.</p>
+          </div>
+        </>
+      ) : null}
     </div>
   );
 }

@@ -1,67 +1,70 @@
 import { exigirPapel } from "@/lib/auth";
 import { PAPEIS_EQUIPE } from "@/lib/papeis";
-import { AvisoPrevia, Cabecalho, Pill, Tabela } from "@/components/ui";
-import { BotaoPrevia } from "@/components/BotaoPrevia";
-import { solicitacoes } from "@/lib/demo/dados";
-import { dataBR } from "@/lib/demo/formato";
+import { createClient } from "@/lib/supabase/server";
+import { Aviso, Cabecalho, Form, Pill, Retorno, Tabela } from "@/components/ui";
+import { dataBR } from "@/lib/formato";
+import { aprovar, rejeitar, reabrir } from "./actions";
 
-export default async function Solicitacoes() {
+type Sol = { id: string; full_name: string; cpf_last4: string | null; lot_code_informed: string | null; status: string; review_note: string | null; created_at: string };
+
+export default async function Solicitacoes({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
   const { perfil } = await exigirPapel(PAPEIS_EQUIPE);
-  const podeEditar = perfil.role === "admin";
+  const { ok, erro } = await searchParams;
+  const supabase = await createClient();
+  const [s, o] = await Promise.all([
+    supabase.from("access_requests").select("id, full_name, cpf_last4, lot_code_informed, status, review_note, created_at").order("created_at", { ascending: false }).limit(200),
+    supabase.from("owners").select("id, full_name").eq("active", true).is("profile_id", null).order("full_name"),
+  ]);
+  const lista = (s.data ?? []) as unknown as Sol[];
+  const donos = (o.data ?? []) as unknown as { id: string; full_name: string }[];
+  const admin = perfil.role === "admin";
 
   return (
     <div>
-      <Cabecalho
-        titulo="Solicitações de acesso"
-        subtitulo="Cadastros feitos no portal público, aguardando validação."
-      />
-      <AvisoPrevia>Solicitações fictícias. Aprovar, rejeitar ou reabrir exige justificativa e vai para a auditoria.</AvisoPrevia>
+      <Cabecalho titulo="Solicitações de acesso" subtitulo="Cadastros feitos no portal público, aguardando validação do administrador." />
+      <Retorno ok={ok} erro={erro} />
+      {s.error ? <Aviso tipo="bad">Não foi possível carregar as solicitações.</Aviso> : null}
       <Tabela
-        colunas={[
-          { titulo: "Solicitante" },
-          { titulo: "Terreno informado" },
-          { titulo: "Data", ocultarNoCelular: true },
-          { titulo: "Situação" },
-          { titulo: "" },
-        ]}
-        linhas={solicitacoes.map((s) => [
-          <span key="n">
-            <b>{s.nome}</b>
-            <br />
-            <span className="mute">CPF final {s.cpfFinal}</span>
-          </span>,
-          s.terreno,
-          dataBR(s.data),
-          <span key="s">
-            <Pill situacao={s.situacao} />
-            {s.motivo ? (
-              <>
-                <br />
-                <span className="mute">{s.motivo}</span>
-              </>
-            ) : null}
-          </span>,
-          podeEditar ? (
-            s.situacao === "pendente" ? (
-              <BotaoPrevia key="a">Analisar</BotaoPrevia>
-            ) : s.situacao === "rejeitada" ? (
-              <BotaoPrevia key="a" variante="sec">Reabrir</BotaoPrevia>
-            ) : (
-              ""
-            )
+        colunas={[{ titulo: "Solicitante" }, { titulo: "Terreno informado", ocultarNoCelular: true }, { titulo: "Data", ocultarNoCelular: true }, { titulo: "Situação" }, { titulo: "" }]}
+        linhas={lista.map((x) => [
+          <span key="n"><b>{x.full_name}</b><br /><span className="mute">CPF final {x.cpf_last4 ?? "—"}</span></span>,
+          x.lot_code_informed ?? "—",
+          dataBR(x.created_at),
+          <span key="s"><Pill situacao={x.status === "pendente" ? "pendente" : x.status === "aprovada" ? "aprovada" : "rejeitada"} />{x.review_note ? <><br /><span className="mute">{x.review_note}</span></> : null}</span>,
+          admin && x.status === "pendente" ? (
+            <div key="a">
+              <Form action={aprovar} voltar="/solicitacoes" rotulo="Aprovar" pequeno>
+                <input type="hidden" name="id" value={x.id} />
+                <select name="owner" required aria-label="Vincular ao proprietário">
+                  <option value="">Vincular a…</option>
+                  {donos.map((d) => <option key={d.id} value={d.id}>{d.full_name}</option>)}
+                </select>
+                <label style={{ fontSize: 12 }}><input type="checkbox" name="identidade" /> Identidade conferida</label>
+                <input name="justificativa" placeholder="Justificativa" required aria-label="Justificativa" />
+              </Form>
+              <Form action={rejeitar} voltar="/solicitacoes" rotulo="Rejeitar" variante="bad" pequeno>
+                <input type="hidden" name="id" value={x.id} />
+                <input name="motivo" placeholder="Motivo" required aria-label="Motivo" />
+              </Form>
+            </div>
+          ) : admin && x.status === "rejeitada" ? (
+            <Form key="a" action={reabrir} voltar="/solicitacoes" rotulo="Reabrir" variante="sec" pequeno>
+              <input type="hidden" name="id" value={x.id} />
+              <input name="justificativa" placeholder="Justificativa" required aria-label="Justificativa" />
+            </Form>
           ) : (
             ""
           ),
         ])}
+        vazio="Nenhuma solicitação."
       />
       <div className="gap" />
       <div className="card">
         <h2>Como a administração valida</h2>
         <div className="list">
-          <div className="item">1. Confere se a pessoa é proprietária do terreno informado</div>
-          <div className="item">2. Confere o CPF (impressão criptográfica) com o cadastro do proprietário</div>
-          <div className="item">3. Confirma que o proprietário tem ao menos um terreno ativo</div>
-          <div className="item">4. Aprova ou rejeita, sempre com justificativa</div>
+          <div className="item">1. Confere se a pessoa é a proprietária do terreno informado</div>
+          <div className="item">2. Vincula ao cadastro de proprietário correspondente</div>
+          <div className="item">3. Aprova ou rejeita, sempre com justificativa</div>
         </div>
       </div>
     </div>

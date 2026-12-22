@@ -101,3 +101,22 @@ label.rot { display: block; font-size: 13px; color: var(--muted); margin: 10px 0
   .hide-m { display: none; }
   .top .logo small { display: none; }
 }
+
+/* Formulários em linha, mensagens e impressão (telas financeiras) */
+form.inline { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 2px 0; }
+form.inline input, form.inline select { width: auto; min-width: 110px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; }
+.note.okmsg { background: var(--ok-bg); color: var(--ok); }
+.form-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); align-items: end; }
+.form-grid label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 4px; }
+details.det { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin: 6px 0; background: var(--surface); }
+details.det summary { cursor: pointer; font-weight: 600; color: var(--brand); }
+.total { font-weight: 700; }
+.imprimir-cab { display: none; }
+@media print {
+  .demo, .top, nav.side, .noprint { display: none !important; }
+  .shell { display: block; }
+  main.conteudo { padding: 0; max-width: none; }
+  .imprimir-cab { display: block; margin-bottom: 12px; }
+  .card, .tw { border: 1px solid #999; break-inside: avoid; }
+  body { background: #fff; }
+}

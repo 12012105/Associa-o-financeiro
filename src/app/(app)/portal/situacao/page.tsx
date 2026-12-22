@@ -1,31 +1,29 @@
-import { exigirPapel } from "@/lib/auth";
-import { PAPEIS_EQUIPE } from "@/lib/papeis";
-import { Cabecalho, Kpi } from "@/components/ui";
+import { Aviso, Cabecalho, Pill, Tabela } from "@/components/ui";
 import { SeletorProprietario } from "@/components/SeletorProprietario";
-import { cobrancas, proprietarioPorParametro, somar } from "@/lib/demo/dados";
-import { brl } from "@/lib/demo/formato";
+import { cobrancasDoDono, donoDoPortal } from "@/lib/portal";
+import { brl, hojeISO, somar } from "@/lib/formato";
 
-export default async function PortalSituacao({
-  searchParams,
-}: {
-  searchParams: Promise<{ proprietario?: string }>;
-}) {
-  await exigirPapel(PAPEIS_EQUIPE);
+export default async function PortalSituacao({ searchParams }: { searchParams: Promise<{ proprietario?: string }> }) {
   const { proprietario } = await searchParams;
-  const dono = proprietarioPorParametro(proprietario);
-  const minhas = cobrancas.filter((c) => c.proprietarioId === dono.id);
-  const total = (s: string) => somar(minhas.filter((c) => c.situacao === s).map((c) => c.valor));
-
+  const { dono, opcoes, somenteVer, supabase } = await donoDoPortal(proprietario);
+  if (!dono) return <Aviso tipo="warn">Nenhum proprietário para exibir.</Aviso>;
+  const todas = await cobrancasDoDono(supabase, dono.id);
+  const hoje = hojeISO();
+  const codigos = [...new Set(todas.map((c) => c.codigo_terreno))].sort();
   return (
     <div>
-      <SeletorProprietario atualId={dono.id} caminho="/portal/situacao" />
-      <Cabecalho titulo="Situação financeira" subtitulo="Resumo de outubro a dezembro de 2026" />
-      <div className="grid">
-        <Kpi rotulo="Pago" valor={brl(total("paga"))} cor="ok" />
-        <Kpi rotulo="A vencer" valor={brl(total("aberta"))} />
-        <Kpi rotulo="Vencido" valor={brl(total("vencida"))} cor={total("vencida") > 0 ? "bad" : undefined} />
-        <Kpi rotulo="Saldo devedor" valor={brl(total("aberta") + total("vencida"))} />
-      </div>
+      {somenteVer ? <SeletorProprietario opcoes={opcoes} atualId={dono.id} caminho="/portal/situacao" /> : null}
+      <Cabecalho titulo="Situação por terreno" subtitulo="Resumo das cobranças de cada terreno ligado ao seu cadastro." />
+      <Tabela
+        colunas={[{ titulo: "Terreno" }, { titulo: "Em aberto", direita: true }, { titulo: "Vencido", direita: true }, { titulo: "Quitado", direita: true, ocultarNoCelular: true }, { titulo: "Situação" }]}
+        linhas={codigos.map((cod) => {
+          const l = todas.filter((c) => c.codigo_terreno === cod);
+          const venc = l.filter((c) => c.situacao === "aberta" && c.vencimento < hoje);
+          return [<b key="c">{cod}</b>, brl(somar(l.filter((c) => c.situacao !== "quitada").map((c) => c.valor))), brl(somar(venc.map((c) => c.valor))),
+            brl(somar(l.filter((c) => c.situacao === "quitada").map((c) => c.valor))), <Pill key="s" situacao={venc.length ? "vencida" : "quitada"} />];
+        })}
+        vazio="Nenhum terreno com cobranças."
+      />
     </div>
   );
 }

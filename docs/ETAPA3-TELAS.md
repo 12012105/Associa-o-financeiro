@@ -1,0 +1,25 @@
+# Etapa 3 — telas conectadas ao banco de testes
+
+Ambiente: Supabase de TESTES (`uydymhriybxrgdthrekx`), dados fictícios. O Supabase principal e a `main` não foram alterados.
+
+## Banco (somente no projeto de testes)
+- `supabase/etapa2-pendente/0011_base_segura.sql`: remove privilégios padrão de novos objetos.
+- `supabase/etapa2-pendente/0012_financeiro.sql`: terrenos por vigência, contribuinte, medidores, leituras, competências, cobranças, pagamentos informados, despesas, funções de escrita (únicos caminhos de gravação) e auditoria.
+- `supabase/etapa2-pendente/seed_teste_financeiro.sql`: dados fictícios (29 cobranças, 22 leituras, 5 informes, 4 despesas).
+- Não aplicar 0002 a 0012 no principal sem autorização expressa.
+
+## Telas
+| Tela | Quem acessa | Função |
+|---|---|---|
+| /painel | equipe | indicadores reais |
+| /proprietarios, /terrenos, /terrenos/[id] | equipe (admin edita) | cadastros, transferência, copropriedade, contribuinte, medidores |
+| /solicitacoes, /usuarios | admin altera | aprovação/rejeição, funções |
+| /leituras | admin, leitor lançam | leituras água (L) e energia (kWh) |
+| /competencias | admin, tesoureiro | abrir, prévia, fechar |
+| /valores | admin (valores), tesoureiro (tarifa) | mensalidade, água, energia, feriados |
+| /cobrancas, /pagamentos, /despesas | equipe | cobranças, conferência, despesas |
+| /financeiro, /relatorios | equipe | visão e 6 relatórios imprimíveis |
+| /portal/* | proprietário (equipe vê como) | cobranças, informar pagamento |
+
+## Pendente
+Bateria de testes por perfil, anexos, PDFs oficiais (dados da associação), SMTP, cadastro público com CPF (M2).

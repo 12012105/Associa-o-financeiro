@@ -2,11 +2,14 @@ import { exigirPapel, type Perfil } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { ROTULO_PAPEL } from "@/lib/papeis";
 import { Aviso, Cabecalho, Pill, Tabela } from "@/components/ui";
-import { BotaoPrevia } from "@/components/BotaoPrevia";
+import { Form, Retorno } from "@/components/ui";
+import { PAPEIS } from "@/lib/papeis";
+import { alterarUsuario } from "./actions";
 
 type LinhaUsuario = Perfil & { created_at: string };
 
-export default async function Usuarios() {
+export default async function Usuarios({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
+  const { ok, erro } = await searchParams;
   await exigirPapel(["admin"]);
 
   const supabase = await createClient();
@@ -21,8 +24,9 @@ export default async function Usuarios() {
     <div>
       <Cabecalho
         titulo="Usuários e permissões"
-        subtitulo="Dados reais da Etapa 1, somente leitura. Alterar função ou situação exige a Etapa 2, com justificativa e auditoria."
+        subtitulo="Alterar função ou situação exige justificativa e vai para a auditoria."
       />
+      <Retorno ok={ok} erro={erro} />
       {error ? (
         <div className="note bad" role="alert" style={{ marginBottom: 12 }}>
           Não foi possível carregar os usuários.
@@ -43,9 +47,17 @@ export default async function Usuarios() {
           </span>,
           ROTULO_PAPEL[u.role] ?? u.role,
           <Pill key="s" situacao={u.active ? "ativo" : "inativo"} />,
-          <BotaoPrevia key="a" variante="sec" mensagem="Demonstração: a alteração de funções chega com a Etapa 2.">
-            Alterar
-          </BotaoPrevia>,
+          <Form key="a" action={alterarUsuario} voltar="/usuarios" rotulo="Salvar" variante="sec" pequeno>
+            <input type="hidden" name="user" value={u.id} />
+            <select name="role" defaultValue={u.role} aria-label="Função">
+              {PAPEIS.map((p) => <option key={p} value={p}>{ROTULO_PAPEL[p]}</option>)}
+            </select>
+            <select name="ativo" defaultValue={u.active ? "sim" : "nao"} aria-label="Situação">
+              <option value="sim">Ativo</option>
+              <option value="nao">Inativo</option>
+            </select>
+            <input name="justificativa" placeholder="Justificativa" required aria-label="Justificativa" />
+          </Form>,
         ])}
         vazio="Nenhum usuário encontrado."
       />
@@ -70,7 +82,7 @@ export default async function Usuarios() {
         />
       </div>
       <div className="gap" />
-      <Aviso>Associados (proprietários) não aparecem aqui: eles são tratados pelas solicitações de acesso.</Aviso>
+      <Aviso>Os proprietários entram pelo cadastro público e pelas solicitações de acesso.</Aviso>
     </div>
   );
 }

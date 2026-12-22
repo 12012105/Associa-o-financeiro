@@ -51,9 +51,7 @@ export function Casca({ nome, rotuloPapel, menuAdmin, menuPortal, children }: Pr
 
   return (
     <>
-      <div className="demo">
-        AMBIENTE DE DEMONSTRAÇÃO · telas marcadas como demonstração usam dados fictícios e não gravam nada
-      </div>
+      <div className="demo">AMBIENTE DE TESTES · dados fictícios · nada aqui é real</div>
       <header className="top">
         <button
           type="button"
@@ -68,7 +66,7 @@ export function Casca({ nome, rotuloPapel, menuAdmin, menuPortal, children }: Pr
           Associação Estância da Lagoa
           <small>Sistema financeiro</small>
         </div>
-        {menuPortal.length > 0 ? (
+        {menuPortal.length > 0 && menuAdmin.length > 0 ? (
         <div className="seg" role="group" aria-label="Área do sistema">
           <Link href="/painel" aria-current={!noPortal}>
             Administração

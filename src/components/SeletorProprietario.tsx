@@ -1,25 +1,15 @@
-import Link from "next/link";
-import { proprietarios, terrenosDoProprietario } from "@/lib/demo/dados";
+import type { Dono } from "@/lib/portal";
 
-// Na demonstração, quem está logado como equipe escolhe qual proprietário "ver como".
-export function SeletorProprietario({ atualId, caminho }: { atualId: number; caminho: string }) {
-  const liberados = proprietarios.filter((p) => p.situacao === "liberado");
+// "Ver como": a equipe escolhe o proprietário para visualizar o portal (somente leitura).
+export function SeletorProprietario({ opcoes, atualId, caminho }: { opcoes: Dono[]; atualId?: string; caminho: string }) {
   return (
-    <div className="note warn" style={{ marginBottom: 12 }}>
-      <b>Portal em demonstração.</b> Você está vendo como um proprietário fictício. No sistema real, cada proprietário
-      entra com o próprio login e vê somente os próprios dados.
-      <div className="row" style={{ marginTop: 8 }}>
-        {liberados.map((p) => (
-          <Link
-            key={p.id}
-            href={`${caminho}?proprietario=${p.id}`}
-            className={`btn sm ${p.id === atualId ? "" : "sec"}`}
-            aria-current={p.id === atualId ? "true" : undefined}
-          >
-            {p.nome.split(" ")[0]} · {terrenosDoProprietario(p.id).join(", ")}
-          </Link>
-        ))}
-      </div>
-    </div>
+    <form method="get" action={caminho} className="note noprint" style={{ marginBottom: 12 }}>
+      <b>Ver como:</b>{" "}
+      <select name="proprietario" defaultValue={atualId} aria-label="Ver o portal como">
+        {opcoes.map((o) => <option key={o.id} value={o.id}>{o.full_name}</option>)}
+      </select>{" "}
+      <button type="submit" className="btn sm sec">Ver</button>
+      <span className="mute"> · visualização somente leitura</span>
+    </form>
   );
 }
