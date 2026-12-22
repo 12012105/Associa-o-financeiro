@@ -1,5 +1,6 @@
 import { exigirPapel } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { Cabecalho } from "@/components/ui";
 
 type Registro = {
   id: number;
@@ -27,7 +28,7 @@ function formatarData(iso: string) {
 }
 
 export default async function Auditoria() {
-  await exigirPapel(["admin", "auditor"]);
+  const { perfil } = await exigirPapel(["admin", "auditor"]);
 
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -39,54 +40,48 @@ export default async function Auditoria() {
   const registros = (data ?? []) as unknown as Registro[];
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-xl font-semibold">Auditoria</h1>
-      <p className="text-sm text-slate-600">
-        Últimos 100 registros. Os registros não podem ser alterados nem apagados.
-      </p>
-
-      {error ? (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-          Não foi possível carregar a auditoria.
-        </p>
+    <div>
+      <Cabecalho
+        titulo="Auditoria"
+        subtitulo="Dados reais. Últimos 100 registros, que não podem ser alterados nem apagados."
+      />
+      {perfil.role === "auditor" ? (
+        <div className="note" style={{ marginBottom: 12 }}>
+          Visão do auditor: e-mails de associados nunca aparecem.
+        </div>
       ) : null}
-
-      <ul className="space-y-2">
+      {error ? (
+        <div className="note bad" role="alert" style={{ marginBottom: 12 }}>
+          Não foi possível carregar a auditoria.
+        </div>
+      ) : null}
+      <div className="list">
         {registros.map((r) => (
-          <li
-            key={r.id}
-            className="rounded-xl border border-slate-200 bg-white p-3 text-sm"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-1">
-              <span className="font-medium">{ACOES[r.action] ?? r.action}</span>
-              <span className="text-xs text-slate-500">
-                {formatarData(r.occurred_at)}
-              </span>
+          <div key={r.id} className="card" style={{ padding: 12 }}>
+            <div className="row" style={{ justifyContent: "space-between" }}>
+              <b>{ACOES[r.action] ?? r.action}</b>
+              <span className="mute">{formatarData(r.occurred_at)}</span>
             </div>
-            <p className="text-slate-600">
-              {r.user_email ?? "Sistema"}
+            <p className="mute" style={{ margin: "2px 0 0" }}>
+              {r.user_email ?? "Sistema ou associado (e-mail não registrado)"}
               {r.table_name ? ` · ${r.table_name}` : ""}
             </p>
             {r.old_data || r.new_data ? (
-              <details className="mt-1">
-                <summary className="cursor-pointer text-xs text-slate-500">
+              <details>
+                <summary className="mute" style={{ cursor: "pointer" }}>
                   Ver dados
                 </summary>
-                <pre className="mt-1 overflow-x-auto rounded bg-slate-50 p-2 text-xs">
-                  {JSON.stringify(
-                    { antes: r.old_data, depois: r.new_data },
-                    null,
-                    2,
-                  )}
+                <pre className="json">
+                  {JSON.stringify({ antes: r.old_data, depois: r.new_data }, null, 2)}
                 </pre>
               </details>
             ) : null}
-          </li>
+          </div>
         ))}
         {registros.length === 0 && !error ? (
-          <li className="text-sm text-slate-500">Nenhum registro ainda.</li>
+          <p className="mute">Nenhum registro ainda.</p>
         ) : null}
-      </ul>
+      </div>
     </div>
   );
 }

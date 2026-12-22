@@ -43,7 +43,7 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const caminho = request.nextUrl.pathname;
-  const paginaPublica = caminho === "/login";
+  const paginaPublica = caminho === "/login" || caminho === "/cadastro";
 
   const redirecionar = (destino: string) => {
     const alvo = request.nextUrl.clone();
@@ -60,7 +60,7 @@ export async function middleware(request: NextRequest) {
   };
 
   if (!user && !paginaPublica) return redirecionar("/login");
-  if (user && paginaPublica) return redirecionar("/painel");
+  if (user && caminho === "/login") return redirecionar("/painel");
 
   return resposta;
 }

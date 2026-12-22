@@ -10,43 +10,12 @@ export function FormularioLogin({ erroInicial }: { erroInicial?: string }) {
   });
 
   return (
-    <form action={acao} className="space-y-4">
-      <div>
-        <label htmlFor="email" className="mb-1 block text-sm font-medium">
-          E-mail
-        </label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          required
-          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-base"
-        />
-      </div>
-      <div>
-        <label htmlFor="senha" className="mb-1 block text-sm font-medium">
-          Senha
-        </label>
-        <input
-          id="senha"
-          name="senha"
-          type="password"
-          autoComplete="current-password"
-          required
-          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-base"
-        />
-      </div>
-
-      {estado.erro ? (
-        <p
-          role="alert"
-          className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700"
-        >
-          {estado.erro}
-        </p>
-      ) : null}
-
+    <form action={acao}>
+      <label className="rot" htmlFor="email">E-mail</label>
+      <input id="email" name="email" type="email" autoComplete="email" required />
+      <label className="rot" htmlFor="senha">Senha</label>
+      <input id="senha" name="senha" type="password" autoComplete="current-password" required />
+      <div className="err" role="alert">{estado.erro ?? ""}</div>
       <BotaoEnviar>Entrar</BotaoEnviar>
     </form>
   );

@@ -2,6 +2,5 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "buildCommand": "next build",
-  "outputDirectory": ".next",
-  "ignoreCommand": "exit 0"
+  "outputDirectory": ".next"
 }
