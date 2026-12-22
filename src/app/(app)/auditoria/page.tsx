@@ -31,11 +31,9 @@ export default async function Auditoria() {
   const { perfil } = await exigirPapel(["admin", "auditor"]);
 
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("audit_log")
-    .select("id, occurred_at, user_email, action, table_name, record_id, old_data, new_data")
-    .order("occurred_at", { ascending: false })
-    .limit(100);
+  // A tabela audit_log não é legível pela API: a leitura passa pela função
+  // listar_auditoria (migração 0009), que remove HMAC de CPF e oculta e-mail/telefone dos dados.
+  const { data, error } = await supabase.rpc("listar_auditoria", { p_limite: 100 });
 
   const registros = (data ?? []) as unknown as Registro[];
 

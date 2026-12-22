@@ -24,7 +24,7 @@ Evidências:
 - `service_role` só pode executar `criar_solicitacao_acesso` e `proprietario_por_cpf` (as funções que o servidor precisa), além de helpers e gatilhos.
 - `anon` e o grupo PUBLIC não executam nenhuma função SECURITY DEFINER e não têm permissão em nenhuma tabela.
 - Busca no código: nenhuma referência a `service_role` ou à chave dentro de `src/`; só consta em documentação. Nenhuma variável pública (`NEXT_PUBLIC_*`) carrega segredo.
-- **Risco para a Etapa 3:** o Supabase concede, por padrão, todos os privilégios a `anon`, `authenticated` e `service_role` em tabelas NOVAS do schema public. Toda migração nova precisa revogar explicitamente (padrão já usado nas 0002–0007). Proposta: migração 0009 que remove esses privilégios padrão para objetos futuros e um teste automático que falha se uma tabela nova ficar aberta.
+- **Risco para a Etapa 3:** o Supabase concede, por padrão, todos os privilégios a `anon`, `authenticated` e `service_role` em tabelas NOVAS do schema public. Toda migração nova precisa revogar explicitamente (padrão já usado nas 0002–0007). Proposta: migração 0010 que remove esses privilégios padrão para objetos futuros e um teste automático que falha se uma tabela nova ficar aberta.
 - Regras para a Etapa 3: a chave `SUPABASE_SERVICE_ROLE_KEY` só em módulo de servidor com `import "server-only"`, nunca em componente de cliente, nunca em variável `NEXT_PUBLIC_`; só usada para criar solicitações, buscar por CPF (HMAC) e criar usuários no Auth. `CPF_HMAC_KEY` idem, com chave de TESTE diferente da futura chave de produção.
 
 ### 3. Limpeza dos resíduos de teste (feita, com sua autorização)
@@ -73,7 +73,7 @@ M5 ──► M3 (Portal: cobranças, pagamentos, pendências)
 ```
 
 **Fase 0 — Base segura (antes de qualquer módulo)**
-- Migração 0009: revogar privilégios padrão para objetos futuros + teste que falha se tabela nova ficar aberta.
+- Migração 0010 (a 0009 passou a ser a leitura mascarada da auditoria, ver docs/EVIDENCIAS-AUDITORIA-HISTORICA.md): revogar privilégios padrão para objetos futuros + teste que falha se tabela nova ficar aberta.
 - Camada de servidor: módulo `server-only` para chave de serviço e HMAC; leitura/escrita com a sessão do usuário (RLS) por padrão.
 - Padrão único de ação de servidor: valida perfil, exige justificativa nas operações sensíveis, chama função do banco (nunca escreve tabela sensível direto), registra auditoria, devolve erro claro.
 - Modelo de testes: script SQL de matriz por perfil reutilizável + testes de interface por módulo.

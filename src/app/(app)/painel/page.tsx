@@ -31,7 +31,7 @@ export default async function Painel({
   ]);
   const veAuditoria = perfil.role === "admin" || perfil.role === "auditor";
   const totalAuditoria = veAuditoria
-    ? await supabase.from("audit_log").select("id", { count: "exact", head: true })
+    ? await supabase.rpc("contar_auditoria")
     : null;
 
   const meses = totaisPorMes();
@@ -66,7 +66,7 @@ export default async function Painel({
             detalhe={`${usuariosAtivos.count ?? "—"} ativos`}
           />
           {totalAuditoria ? (
-            <Kpi rotulo="Registros de auditoria" valor={totalAuditoria.count ?? "—"} detalhe="imutáveis" />
+            <Kpi rotulo="Registros de auditoria" valor={totalAuditoria.data ?? "—"} detalhe="imutáveis" />
           ) : null}
         </div>
         <p className="mute" style={{ marginTop: 8 }}>
