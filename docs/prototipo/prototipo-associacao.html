@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistema Estância da Lagoa</title>
+<meta name="claude:search" content="Protótipo navegável do sistema financeiro de uma associação de proprietários de terrenos. Tem área administrativa (dashboard, proprietários, terrenos, usuários, financeiro, cobranças, pagamentos, auditoria, relatórios) e portal do associado (cadastro, login, cobranças, pagamentos, pendências). Todos os dados são fictícios.">
+<style>
+:root{
+  /* Layout: menu lateral fixo no computador, gaveta no celular; conteúdo em cartões. */
+  --bg:#f3f1ea; --surface:#ffffff; --ink:#1b2a2f; --muted:#5d6e72; --line:#dcdad0;
+  --brand:#0e5a66; --brand-ink:#ffffff; --accent:#c77d0a; --soft:#e3eff0;
+  --ok:#1d7a46; --ok-bg:#e1f2e8; --warn:#9a6200; --warn-bg:#fbefd2; --bad:#b3261e; --bad-bg:#fbe3e0;
+  --font:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10181b; --surface:#182226; --ink:#e7eeef; --muted:#9bb0b4; --line:#2a393e;
+  --brand:#4fb3c3; --brand-ink:#06242a; --accent:#e5a13a; --soft:#1d3238;
+  --ok:#5ccf8f; --ok-bg:#183626; --warn:#e5b04f; --warn-bg:#3b2f12; --bad:#ff8a80; --bad-bg:#42201d; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#10181b; --surface:#182226; --ink:#e7eeef; --muted:#9bb0b4; --line:#2a393e;
+  --brand:#4fb3c3; --brand-ink:#06242a; --accent:#e5a13a; --soft:#1d3238;
+  --ok:#5ccf8f; --ok-bg:#183626; --warn:#e5b04f; --warn-bg:#3b2f12; --bad:#ff8a80; --bad-bg:#42201d; color-scheme:dark;}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.45}
+h1,h2,h3{text-wrap:balance;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.demo{background:var(--accent);color:#1b1200;text-align:center;font-size:13px;padding:6px 12px;font-weight:600}
+.top{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--brand);color:var(--brand-ink);position:sticky;top:0;z-index:20}
+.top .logo{font-weight:700;letter-spacing:.2px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .logo small{display:block;font-weight:400;font-size:12px;opacity:.85}
+.seg{display:flex;background:rgba(255,255,255,.18);border-radius:10px;padding:3px;gap:2px}
+.seg button{background:none;border:0;color:inherit;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--brand-ink);color:var(--brand)}
+.burger{display:none;background:none;border:1px solid rgba(255,255,255,.5);color:inherit;border-radius:8px;padding:6px 10px;cursor:pointer}
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:calc(100vh - 90px)}
+nav.side{background:var(--surface);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:2px}
+nav.side a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-size:15px}
+nav.side a:hover{background:var(--soft)}
+nav.side a[aria-current="page"]{background:var(--brand);color:var(--brand-ink);font-weight:600}
+nav.side .sep{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;padding:12px 12px 4px}
+main{padding:20px;min-width:0;max-width:1180px;width:100%}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.head h1{font-size:24px}
+.head p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.card h2{font-size:16px;margin-bottom:10px}
+.kpi .n{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--muted);font-size:13px}
+.kpi .d{font-size:13px;margin-top:4px}
+.btn{background:var(--brand);color:var(--brand-ink);border:0;border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:600}
+.btn.sec{background:transparent;color:var(--brand);border:1px solid var(--brand)}
+.btn.bad{background:var(--bad);color:#fff}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:8px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.warn{background:var(--warn-bg);color:var(--warn)} .pill.bad{background:var(--bad-bg);color:var(--bad)} .pill.n{background:var(--soft);color:var(--brand)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);background:var(--bg);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.tools input,.tools select{width:auto;flex:1;min-width:150px}
+.note{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:13.5px;color:var(--ink)}
+.note.warn{background:var(--warn-bg);color:var(--warn)}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.mute{color:var(--muted);font-size:13px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal{background:var(--surface);border-radius:16px;padding:20px;width:100%;max-width:480px;max-height:92vh;overflow:auto}
+.modal h2{font-size:18px;margin-bottom:6px}
+.modal .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.err{color:var(--bad);font-size:13px;margin-top:8px;min-height:18px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:60;font-size:14px;max-width:92vw}
+.auth{max-width:440px;margin:24px auto;padding:0 16px}
+.bars{display:flex;align-items:flex-end;gap:10px;height:170px;padding-top:8px}
+.bars .b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
+.bars .col{width:100%;max-width:44px;border-radius:6px 6px 0 0;background:var(--brand)}
+.bars .col.o{background:var(--accent)}
+.bars span{font-size:11px;color:var(--muted)}
+.hide-m{display:table-cell}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr}
+  nav.side{position:fixed;left:0;top:0;bottom:0;width:270px;z-index:40;transform:translateX(-100%);transition:transform .2s;padding-top:70px}
+  nav.side.open{transform:none}
+  .burger{display:block}
+  main{padding:14px 14px 80px}
+  .hide-m{display:none}
+  .top .logo small{display:none}
+}
+</style>
+</head>
+<body>
+<div class="demo">PROTÓTIPO VISUAL · dados fictícios · nada aqui é real nem está ligado ao banco</div>
+<header class="top">
+  <button class="burger" id="burger" aria-label="Abrir menu">Menu</button>
+  <div class="logo">Associação Estância da Lagoa<small>Sistema financeiro</small></div>
+  <div class="seg" role="group" aria-label="Área">
+    <button id="m-adm" aria-pressed="true">Administração</button>
+    <button id="m-por" aria-pressed="false">Portal do associado</button>
+  </div>
+</header>
+<div id="app"></div>
+<div id="layer"></div>
+
+<script>
+/* ---------- Dados fictícios ---------- */
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const dt=s=>{const[a,b,c]=s.split('-');return c+'/'+b+'/'+a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const owners=[
+ {id:1,n:'Carlos Mendes',c:'4417',s:'liberado',e:'carlos.mendes@exemplo.invalid',t:'(11) 90000-1101'},
+ {id:2,n:'Marta Albuquerque',c:'8820',s:'liberado',e:'marta.alb@exemplo.invalid',t:'(11) 90000-1102'},
+ {id:3,n:'Joaquim Pereira',c:'3156',s:'liberado',e:'joaquim.p@exemplo.invalid',t:'(11) 90000-1103'},
+ {id:4,n:'Helena Tavares',c:'7701',s:'bloqueado',e:'helena.t@exemplo.invalid',t:'(11) 90000-1104'},
+ {id:5,n:'Roberto Siqueira',c:'2290',s:'liberado',e:'roberto.s@exemplo.invalid',t:'(11) 90000-1105'},
+ {id:6,n:'Lúcia Fontoura',c:'5543',s:'liberado',e:'lucia.f@exemplo.invalid',t:'(11) 90000-1106'},
+ {id:7,n:'Paulo Henrique Duarte',c:'1038',s:'pendente',e:'paulo.hd@exemplo.invalid',t:'(11) 90000-1107'},
+ {id:8,n:'Sônia Bastos',c:'9962',s:'liberado',e:'sonia.b@exemplo.invalid',t:'(11) 90000-1108'},
+ {id:9,n:'Antônio Ribeiro',c:'6674',s:'liberado',e:'antonio.r@exemplo.invalid',t:'(11) 90000-1109'},
+ {id:10,n:'Beatriz Nogueira',c:'3381',s:'pendente',e:'bia.n@exemplo.invalid',t:'(11) 90000-1110'}];
+const lots=[
+ ['Q1-L01',1],['Q1-L02',1],['Q1-L03',2],['Q1-L04',3],['Q2-L01',4],['Q2-L02',5],['Q2-L03',6],['Q2-L04',6],
+ ['Q3-L01',7],['Q3-L02',8],['Q3-L03',9],['Q3-L04',10],['Q4-L01',null],['Q4-L02',3]].map((x,i)=>({id:i+1,code:x[0],o:x[1],active:true,since:'2019-03-15'}));
+const ownerName=id=>{const o=owners.find(x=>x.id===id);return o?o.n:'Sem proprietário (pendente)'};
+const MONTHS=[['2026-10','Outubro'],['2026-11','Novembro'],['2026-12','Dezembro']];
+const charges=[];let cid=1000;
+lots.forEach(l=>{if(!l.o)return;MONTHS.forEach(([m,nm],k)=>{
+  const seed=(l.id*7+k*3)%10;
+  let st=k===0?(seed<8?'paga':'vencida'):k===1?(seed<6?'paga':seed<8?'vencida':'aberta'):(seed<2?'paga':'aberta');
+  if(l.o===4)st=k===2?'aberta':'vencida';
+  charges.push({id:++cid,o:l.o,lot:l.code,ref:nm+'/2026',m,v:l.id%4===0?340:280,due:m+'-10',st,desc:'Taxa de associação'});
+});});
+const payments=charges.filter(c=>c.st==='paga').map((c,i)=>({id:5000+i,o:c.o,lot:c.lot,ref:c.ref,v:c.v,d:c.m+'-0'+(3+(i%6)),via:['PIX','Boleto','PIX','Transferência'][i%4],cid:c.id}));
+let requests=[
+ {id:1,n:'Paulo Henrique Duarte',cpf4:'1038',e:'paulo.hd@exemplo.invalid',lot:'Q3-L01',st:'pendente',d:'2026-12-18'},
+ {id:2,n:'Beatriz Nogueira',cpf4:'3381',e:'bia.n@exemplo.invalid',lot:'Q3-L04',st:'pendente',d:'2026-12-20'},
+ {id:3,n:'Gilberto Matos',cpf4:'7712',e:'gil.m@exemplo.invalid',lot:'Q9-L99',st:'rejeitada',d:'2026-12-02',why:'Terreno não consta no cadastro'}];
+const staff=[
+ {id:1,n:'Ana Coordenadora',e:'ana@estancia.invalid',r:'admin',a:true},
+ {id:2,n:'Bruno Tesoureiro',e:'bruno@estancia.invalid',r:'treasurer',a:true},
+ {id:3,n:'Camila Auditora',e:'camila@estancia.invalid',r:'auditor',a:true},
+ {id:4,n:'Diego Conselho',e:'diego@estancia.invalid',r:'view',a:true},
+ {id:5,n:'Edson Leiturista',e:'edson@estancia.invalid',r:'leitor',a:true}];
+const ROLE={admin:'Administrador',treasurer:'Tesoureiro',view:'Consulta',auditor:'Auditor',leitor:'Leitor (água e energia)'};
+let audit=[
+ {d:'2026-12-20 09:12',u:'ana@estancia.invalid',a:'SOLICITACAO_CRIADA',t:'Solicitação de Beatriz N.',j:''},
+ {d:'2026-12-19 16:40',u:'ana@estancia.invalid',a:'ACESSO_PORTAL_BLOQUEADO',t:'Helena Tavares',j:'Inadimplência com decisão da diretoria'},
+ {d:'2026-12-18 11:05',u:'ana@estancia.invalid',a:'TERRENO_PROPRIETARIO_ALTERADO',t:'Q4-L02',j:'Escritura registrada em cartório'},
+ {d:'2026-12-17 08:30',u:'associado (e-mail não registrado)',a:'LOGIN',t:'—',j:''},
+ {d:'2026-12-16 14:22',u:'bruno@estancia.invalid',a:'PAGAMENTO_REGISTRADO',t:'Cobrança #1012',j:''},
+ {d:'2026-12-10 10:00',u:'ana@estancia.invalid',a:'PERFIL_ALTERADO',t:'Diego Conselho',j:'Entrou para o conselho fiscal'}];
+const expenses=[['2026-12-05','Manutenção da portaria',1850],['2026-12-08','Energia da área comum',1240.5],['2026-12-12','Jardinagem',980],['2026-12-15','Água da área comum',610.2]];
+
+/* ---------- Estado e utilidades ---------- */
+const S={mode:'adm',role:'admin',portalUser:null,portalOwner:1,tab:'adm-dashboard',regDone:false};
+const can=r=>({write:S.role==='admin',contacts:['admin','treasurer'].includes(S.role),fin:['admin','treasurer'].includes(S.role),audit:['admin','auditor'].includes(S.role),users:S.role==='admin'});
+const $=s=>document.querySelector(s);
+const pill=(s)=>{const m={liberado:'ok',pendente:'warn',bloqueado:'bad',paga:'ok',aberta:'warn',vencida:'bad',rejeitada:'bad',ativo:'ok',inativo:'n'};return `<span class="pill ${m[s]||'n'}">${s[0].toUpperCase()+s.slice(1)}</span>`};
+const tbl=(h,rows,cls)=>`<div class="tw"><table><thead><tr>${h.map((x,i)=>`<th class="${(cls&&cls[i])||''}">${x}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${(cls&&cls[i])||''}">${c}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${h.length}" class="mute">Nada encontrado.</td></tr>`}</tbody></table></div>`;
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
+function now(){return '2026-12-21 '+new Date().toTimeString().slice(0,5)}
+function log(a,t,j){audit.unshift({d:now(),u:{admin:'ana@estancia.invalid',treasurer:'bruno@estancia.invalid',auditor:'camila@estancia.invalid',view:'diego@estancia.invalid'}[S.role],a,t,j:j||''})}
+function modal(title,body,okLabel,onOk,opts={}){
+  const L=$('#layer');L.innerHTML=`<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><h2>${title}</h2>${body}<div class="err" id="merr"></div><div class="acts"><button class="btn sec" id="mno">${onOk?'Cancelar':'Fechar'}</button>${onOk?`<button class="btn ${opts.bad?'bad':''}" id="mok">${okLabel}</button>`:''}</div></div></div>`;
+  const close=()=>{L.innerHTML=''};
+  $('#mno').onclick=close;$('#mbg').onclick=e=>{if(e.target.id==='mbg')close()};
+  if(onOk)$('#mok').onclick=()=>{const r=onOk();if(r)$('#merr').textContent=r;else{close()}};
+  const f=L.querySelector('input,select,textarea');if(f)f.focus();
+}
+const just=`<label for="j">Justificativa (obrigatória, vai para a auditoria)</label><textarea id="j" rows="2"></textarea>`;
+const needJ=()=>($('#j').value.trim()?null:'A justificativa é obrigatória.');
+function roBanner(){return S.role==='admin'?'':`<div class="note" style="margin-bottom:12px">Você está vendo como <b>${ROLE[S.role]}</b>: só leitura nos cadastros${can().contacts?'':' e sem acesso a e-mail e telefone'}.</div>`}
+
+/* ---------- Navegação ---------- */
+const ADM=[['adm-dashboard','Dashboard'],['adm-proprietarios','Proprietários'],['adm-terrenos','Terrenos'],['adm-solicitacoes','Solicitações de acesso'],['adm-usuarios','Usuários e permissões'],['sep','Financeiro'],['adm-financeiro','Visão financeira'],['adm-cobrancas','Cobranças'],['adm-pagamentos','Pagamentos'],['sep','Controle'],['adm-auditoria','Auditoria'],['adm-relatorios','Relatórios']];
+const POR=[['por-painel','Painel'],['por-cobrancas','Cobranças'],['por-pagamentos','Pagamentos'],['por-pendencias','Pendências'],['por-situacao','Situação financeira']];
+function setHash(t){if(location.hash!=='#'+t)location.hash='#'+t}
+function go(t){S.tab=t;S.mode=t.startsWith('por')?'por':'adm';render();window.scrollTo(0,0)}
+addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(t&&t!==S.tab)go(t)});
+$('#m-adm').onclick=()=>{setHash('adm-dashboard');go('adm-dashboard')};
+$('#m-por').onclick=()=>{const t=S.portalUser?'por-painel':'por-entrar';setHash(t);go(t)};
+$('#burger').onclick=()=>{const n=document.querySelector('nav.side');if(n)n.classList.toggle('open')};
+
+function render(){
+  $('#m-adm').setAttribute('aria-pressed',S.mode==='adm');$('#m-por').setAttribute('aria-pressed',S.mode==='por');
+  const app=$('#app');
+  if(S.mode==='por'&&!S.portalUser&&!['por-entrar','por-cadastro'].includes(S.tab)){S.tab='por-entrar'}
+  if(['por-entrar','por-cadastro'].includes(S.tab)){app.innerHTML=`<div class="auth">${S.tab==='por-entrar'?vLogin():vCadastro()}</div>`;bindAuth();return}
+  const items=S.mode==='adm'?ADM:POR;
+  const nav=items.map(([k,l])=>k==='sep'?`<div class="sep">${l}</div>`:`<a href="#${k}" ${k===S.tab?'aria-current="page"':''}>${l}</a>`).join('');
+  const extra=S.mode==='adm'?`<div class="sep">Ver como</div><div style="padding:0 12px"><select id="rolesel" aria-label="Ver como perfil">${['admin','treasurer','auditor','view'].map(r=>`<option value="${r}" ${S.role===r?'selected':''}>${ROLE[r]}</option>`).join('')}</select></div>`:`<div class="sep">Conta</div><a href="#por-entrar" id="sair">Sair</a>`;
+  app.innerHTML=`<div class="shell"><nav class="side" aria-label="Menu">${nav}${extra}</nav><main id="main"></main></div>`;
+  document.querySelector('nav.side').onclick=e=>{if(e.target.closest('a'))document.querySelector('nav.side').classList.remove('open')};
+  const rs=$('#rolesel');if(rs)rs.onchange=()=>{S.role=rs.value;if((S.tab==='adm-usuarios'&&!can().users)||(S.tab==='adm-auditoria'&&!can().audit))S.tab='adm-dashboard';render()};
+  const so=$('#sair');if(so)so.onclick=e=>{e.preventDefault();S.portalUser=null;setHash('por-entrar');go('por-entrar')};
+  const V={'adm-dashboard':vDash,'adm-proprietarios':vOwners,'adm-terrenos':vLots,'adm-solicitacoes':vReq,'adm-usuarios':vUsers,'adm-financeiro':vFin,'adm-cobrancas':vCharges,'adm-pagamentos':vPay,'adm-auditoria':vAudit,'adm-relatorios':vRep,'por-painel':pPainel,'por-cobrancas':pCob,'por-pagamentos':pPag,'por-pendencias':pPend,'por-situacao':pSit};
+  ($('#main').innerHTML=(V[S.tab]||vDash)());
+  if(typeof BIND[S.tab]==='function')BIND[S.tab]();
+}
+const BIND={};
+const sum=a=>a.reduce((x,y)=>x+y,0);
+function monthTotals(){return MONTHS.map(([m,n])=>({n:n.slice(0,3),paid:sum(payments.filter(p=>p.ref.startsWith(n)).map(p=>p.v)),open:sum(charges.filter(c=>c.m===m&&c.st!=='paga').map(c=>c.v))}))}
+
+/* ---------- Administração ---------- */
+function vDash(){
+  const mt=monthTotals(),paid=mt[2].paid,open=sum(charges.filter(c=>c.st!=='paga').map(c=>c.v)),late=sum(charges.filter(c=>c.st==='vencida').map(c=>c.v));
+  const inad=new Set(charges.filter(c=>c.st==='vencida').map(c=>c.o)).size,pend=requests.filter(r=>r.st==='pendente').length;
+  const mx=Math.max(...mt.flatMap(x=>[x.paid,x.open]),1);
+  return `<div class="head"><div><h1>Dashboard</h1><p>Resumo de dezembro de 2026</p></div></div>${roBanner()}
+  <div class="grid">
+   <div class="card kpi"><div class="l">Arrecadado em dezembro</div><div class="n">${brl(paid)}</div><div class="d mute">${payments.filter(p=>p.ref.startsWith('Dezembro')).length} pagamentos</div></div>
+   <div class="card kpi"><div class="l">Em aberto (total)</div><div class="n">${brl(open)}</div><div class="d mute">${charges.filter(c=>c.st!=='paga').length} cobranças</div></div>
+   <div class="card kpi"><div class="l">Vencido</div><div class="n" style="color:var(--bad)">${brl(late)}</div><div class="d mute">${inad} proprietários inadimplentes</div></div>
+   <div class="card kpi"><div class="l">Solicitações pendentes</div><div class="n">${pend}</div><div class="d"><a href="#adm-solicitacoes" style="color:var(--brand)">Analisar agora</a></div></div>
+  </div><div style="height:14px"></div>
+  <div class="grid2">
+   <div class="card"><h2>Arrecadado e em aberto por mês</h2><div class="bars">${mt.map(x=>`<div class="b"><div class="row" style="align-items:flex-end;height:100%;gap:3px;flex-wrap:nowrap"><div class="col" style="height:${Math.round(x.paid/mx*100)}%;width:22px" title="Pago ${brl(x.paid)}"></div><div class="col o" style="height:${Math.round(x.open/mx*100)}%;width:22px" title="Em aberto ${brl(x.open)}"></div></div><span>${x.n}</span></div>`).join('')}</div><p class="mute">Azul: pago · Laranja: em aberto. Passe o dedo ou o mouse nas barras para ver os valores.</p></div>
+   <div class="card"><h2>Precisa de atenção</h2><div class="list">
+     <div class="item"><span>${pend} ${pend===1?'solicitação de acesso aguardando':'solicitações de acesso aguardando'} análise</span><a class="btn sm sec" href="#adm-solicitacoes" style="text-decoration:none">Abrir</a></div>
+     <div class="item"><span>${inad} ${inad===1?'proprietário com cobrança vencida':'proprietários com cobrança vencida'}</span><a class="btn sm sec" href="#adm-cobrancas" style="text-decoration:none">Ver</a></div>
+     <div class="item"><span>1 terreno sem proprietário identificado (Q4-L01)</span><a class="btn sm sec" href="#adm-terrenos" style="text-decoration:none">Ver</a></div>
+   </div></div></div>`;
+}
+function vOwners(){
+  const rows=owners.map(o=>[`<b>${esc(o.n)}</b>`,'•••.•••.•••-'+o.c.slice(2),pill(o.s),lots.filter(l=>l.o===o.id).map(l=>l.code).join(', ')||'—',can().contacts?esc(o.e)+'<br><span class="mute">'+o.t+'</span>':'<span class="mute">oculto</span>',`<button class="btn sm sec" data-o="${o.id}">Detalhes</button>`]);
+  return `<div class="head"><div><h1>Proprietários</h1><p>Somente proprietários de terrenos podem ter acesso ao portal.</p></div>${can().write?'<button class="btn" id="newo">Cadastrar proprietário</button>':''}</div>${roBanner()}
+  <div class="tools"><input id="q" placeholder="Buscar por nome" aria-label="Buscar"><select id="fs" aria-label="Situação"><option value="">Todas as situações</option><option>liberado</option><option>pendente</option><option>bloqueado</option></select></div><div id="ot">${tbl(['Nome','CPF (últimos 4)','Portal','Terrenos','Contato','' ],rows)}</div><p class="mute">O CPF completo nunca é guardado: o sistema mantém só uma impressão criptográfica (HMAC) e os 4 últimos dígitos.</p>`;
+}
+BIND['adm-proprietarios']=()=>{
+  const draw=()=>{const q=$('#q').value.toLowerCase(),f=$('#fs').value;const rows=owners.filter(o=>o.n.toLowerCase().includes(q)&&(!f||o.s===f)).map(o=>[`<b>${esc(o.n)}</b>`,'•••.•••.•••-'+o.c.slice(2),pill(o.s),lots.filter(l=>l.o===o.id).map(l=>l.code).join(', ')||'—',can().contacts?esc(o.e)+'<br><span class="mute">'+o.t+'</span>':'<span class="mute">oculto</span>',`<button class="btn sm sec" data-o="${o.id}">Detalhes</button>`]);$('#ot').innerHTML=tbl(['Nome','CPF (últimos 4)','Portal','Terrenos','Contato',''],rows);bind()};
+  const bind=()=>document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>ownerDetail(+b.dataset.o));
+  $('#q').oninput=draw;$('#fs').onchange=draw;bind();
+  const n=$('#newo');if(n)n.onclick=()=>modal('Cadastrar proprietário',`<label for="nn">Nome completo</label><input id="nn"><label for="nc">CPF</label><input id="nc" inputmode="numeric" placeholder="000.000.000-00"><div class="note" style="margin-top:8px">O CPF é convertido em HMAC no servidor da aplicação e não é guardado.</div><label for="ne">E-mail</label><input id="ne" type="email"><label for="nt">Telefone</label><input id="nt">`,'Salvar',()=>{const nm=$('#nn').value.trim(),c=$('#nc').value.replace(/\D/g,'');if(!nm)return 'Informe o nome.';if(c.length!==11)return 'Informe um CPF com 11 dígitos.';owners.push({id:owners.length+1,n:nm,c:c.slice(-4),s:'pendente',e:$('#ne').value||'—',t:$('#nt').value||'—'});log('PROPRIETARIO_CRIADO',nm);toast('Proprietário cadastrado (fictício).');render()});
+};
+function ownerDetail(id){
+  const o=owners.find(x=>x.id===id),ls=lots.filter(l=>l.o===id);
+  const acts=can().write?(o.s==='liberado'?'<button class="btn bad sm" id="bl">Bloquear acesso</button>':'<button class="btn sm" id="lb">Liberar acesso</button>'):'';
+  modal(esc(o.n),`<p>${pill(o.s)} <span class="mute">CPF final ${o.c.slice(2)}</span></p><p class="mute">Terrenos: ${ls.map(l=>l.code).join(', ')||'nenhum'}</p>${can().contacts?`<p>${esc(o.e)}<br>${o.t}</p>`:'<p class="mute">E-mail e telefone ocultos para o seu perfil.</p>'}<div class="row">${acts}</div>`,null,null);
+  const ch=st=>{ if(st==='liberado'&&!ls.some(l=>l.active))return modal('Não é possível liberar',`<p>O proprietário precisa ter ao menos um terreno ativo vinculado.</p>`,null,null);
+    modal((st==='liberado'?'Liberar':'Bloquear')+' acesso ao portal',`<p>${esc(o.n)}</p>${just}`,'Confirmar',()=>{const e=needJ();if(e)return e;o.s=st;log(st==='liberado'?'ACESSO_PORTAL_LIBERADO':'ACESSO_PORTAL_BLOQUEADO',o.n,$('#j').value.trim());toast('Acesso '+st+'.');render()},{bad:st==='bloqueado'})};
+  const b=$('#bl'),l=$('#lb');if(b)b.onclick=()=>ch('bloqueado');if(l)l.onclick=()=>ch('liberado');
+}
+function vLots(){
+  const rows=lots.map(l=>[`<b>${l.code}</b>`,esc(ownerName(l.o)),l.o?dt(l.since):'—',pill(l.active?'ativo':'inativo'),can().write?`<button class="btn sm sec" data-l="${l.id}">${l.o?'Trocar proprietário':'Identificar proprietário'}</button>`:'']);
+  return `<div class="head"><div><h1>Terrenos</h1><p>${lots.length} terrenos · ${lots.filter(l=>!l.o).length} sem proprietário identificado</p></div></div>${roBanner()}${tbl(['Terreno','Proprietário atual','Desde','Situação',''],rows)}<p class="mute">A troca de proprietário exige data da transferência e justificativa. O proprietário anterior fica registrado.</p>`;
+}
+BIND['adm-terrenos']=()=>document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{
+  const l=lots.find(x=>x.id===+b.dataset.l);
+  modal(l.o?'Trocar proprietário':'Identificar proprietário',`<p><b>${l.code}</b> · atual: ${esc(ownerName(l.o))}</p><label for="no">Novo proprietário</label><select id="no">${owners.filter(o=>o.id!==l.o).map(o=>`<option value="${o.id}">${esc(o.n)}</option>`).join('')}</select><label for="nd">Data da transferência</label><input id="nd" type="date" value="2026-12-21">${just}`,'Confirmar',()=>{const e=needJ();if(e)return e;if(!$('#nd').value)return 'Informe a data da transferência.';l.o=+$('#no').value;l.since=$('#nd').value;log('TERRENO_PROPRIETARIO_ALTERADO',l.code,$('#j').value.trim());toast('Proprietário do terreno atualizado.');render()})});
+function vReq(){
+  const rows=requests.map(r=>[`<b>${esc(r.n)}</b><br><span class="mute">CPF final ${r.cpf4}</span>`,esc(r.lot),dt(r.d),pill(r.st)+(r.why?`<br><span class="mute">${esc(r.why)}</span>`:''),can().write?(r.st==='pendente'?`<button class="btn sm" data-a="${r.id}">Analisar</button>`:r.st==='rejeitada'?`<button class="btn sm sec" data-ro="${r.id}">Reabrir</button>`:''):'']);
+  return `<div class="head"><div><h1>Solicitações de acesso</h1><p>Cadastros feitos no portal público, aguardando validação.</p></div></div>${roBanner()}${tbl(['Solicitante','Terreno informado','Data','Situação',''],rows)}
+  <div class="card" style="margin-top:14px"><h2>Como a administração valida</h2><div class="list"><div class="item">1. Confere se a pessoa é proprietária do terreno informado</div><div class="item">2. Confere o CPF (impressão criptográfica) com o cadastro</div><div class="item">3. Vincula ao proprietário e libera o acesso, com justificativa</div></div><p class="mute">Moradores, familiares, cônjuges e inquilinos não têm acesso como associados.</p></div>`;
+}
+BIND['adm-solicitacoes']=()=>{
+  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const r=requests.find(x=>x.id===+b.dataset.a);
+   const cand=owners.filter(o=>o.s==='pendente'||!o.s);
+   modal('Analisar solicitação',`<p><b>${esc(r.n)}</b><br><span class="mute">${esc(r.e)} · terreno ${esc(r.lot)} · CPF final ${r.cpf4}</span></p><label for="ow">Vincular ao proprietário cadastrado</label><select id="ow">${owners.map(o=>`<option value="${o.id}" ${o.n===r.n?'selected':''}>${esc(o.n)} (final ${o.c.slice(2)})</option>`).join('')}</select><label><input type="checkbox" id="vid" style="width:auto"> Conferi a identidade e o CPF pessoalmente ou por documento</label>${just}`,'Aprovar',()=>{
+     const o=owners.find(x=>x.id===+$('#ow').value);const e=needJ();if(e)return e;
+     if(o.c!==r.cpf4)return 'O CPF informado não confere com o do proprietário escolhido.';
+     if(!lots.some(l=>l.o===o.id&&l.active))return 'O proprietário precisa ter ao menos um terreno ativo vinculado.';
+     if(!$('#vid').checked)return 'Marque a conferência de identidade.';
+     r.st='aprovada';o.s='liberado';log('SOLICITACAO_APROVADA',r.n,$('#j').value.trim());toast('Solicitação aprovada. Acesso liberado.');render()});
+   const rj=document.createElement('button');rj.className='btn bad sm';rj.textContent='Rejeitar';rj.style.marginRight='auto';document.querySelector('.modal .acts').prepend(rj);
+   rj.onclick=()=>{const e=needJ();if(e){$('#merr').textContent='Informe a justificativa para rejeitar.';return}r.st='rejeitada';r.why=$('#j').value.trim();log('SOLICITACAO_REJEITADA',r.n,r.why);$('#layer').innerHTML='';toast('Solicitação rejeitada.');render()}});
+  document.querySelectorAll('[data-ro]').forEach(b=>b.onclick=()=>{const r=requests.find(x=>x.id===+b.dataset.ro);modal('Reabrir solicitação',`<p>${esc(r.n)}</p>${just}`,'Reabrir',()=>{const e=needJ();if(e)return e;r.st='pendente';delete r.why;log('SOLICITACAO_REABERTA',r.n,$('#j').value.trim());render()})});
+};
+function vUsers(){
+  if(!can().users)return `<div class="head"><h1>Usuários e permissões</h1></div><div class="note warn">Somente o administrador acessa esta área.</div>`;
+  const rows=staff.map(u=>[`<b>${esc(u.n)}</b><br><span class="mute">${esc(u.e)}</span>`,`<span class="pill n">${ROLE[u.r]}</span>`,pill(u.a?'ativo':'inativo'),u.id===1?'<span class="mute">Você</span>':`<button class="btn sm sec" data-u="${u.id}">Alterar</button>`]);
+  return `<div class="head"><div><h1>Usuários e permissões</h1><p>Equipe da associação. Associados são gerenciados pelas solicitações e pelo cadastro de proprietários.</p></div></div>${tbl(['Usuário','Função','Situação',''],rows)}
+  <div class="card" style="margin-top:14px"><h2>O que cada função enxerga</h2>${tbl(['Função','Cadastros','Contatos','Financeiro','Auditoria'],[['Administrador','Altera','Sim','Altera','Sim'],['Tesoureiro','Consulta','Sim','Altera','Não'],['Consulta','Consulta','Não','Consulta','Não'],['Auditor','Consulta','Não','Consulta','Sim, sem e-mail de associados'],['Leitor','Só código do terreno','Não','Não','Não']])}</div><p class="mute">Ninguém altera a própria função. Toda mudança exige justificativa e fica na auditoria.</p>`;
+}
+BIND['adm-usuarios']=()=>document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const u=staff.find(x=>x.id===+b.dataset.u);
+  modal('Alterar usuário',`<p><b>${esc(u.n)}</b></p><label for="nr">Função</label><select id="nr">${Object.keys(ROLE).map(r=>`<option value="${r}" ${u.r===r?'selected':''}>${ROLE[r]}</option>`).join('')}</select><label for="na">Situação</label><select id="na"><option value="1" ${u.a?'selected':''}>Ativo</option><option value="0" ${u.a?'':'selected'}>Bloqueado</option></select>${just}`,'Salvar',()=>{const e=needJ();if(e)return e;const r=$('#nr').value,a=$('#na').value==='1';if(r===u.r&&a===u.a)return 'Nada a alterar.';log('PERFIL_ALTERADO',u.n,$('#j').value.trim());u.r=r;u.a=a;toast('Usuário atualizado.');render()})});
+function vFin(){
+  const mt=monthTotals(),exp=sum(expenses.map(e=>e[2])),rec=mt[2].paid;
+  if(!can().fin&&!['view','auditor'].includes(S.role))return '';
+  return `<div class="head"><div><h1>Visão financeira</h1><p>Dezembro de 2026 · protótipo com valores de exemplo</p></div></div>${roBanner()}
+  <div class="grid"><div class="card kpi"><div class="l">Receitas</div><div class="n" style="color:var(--ok)">${brl(rec)}</div></div><div class="card kpi"><div class="l">Despesas</div><div class="n" style="color:var(--bad)">${brl(exp)}</div></div><div class="card kpi"><div class="l">Resultado do mês</div><div class="n">${brl(rec-exp)}</div></div></div><div style="height:14px"></div>
+  <div class="grid2"><div class="card"><h2>Receitas por mês</h2>${tbl(['Mês','Pago','Em aberto'],mt.map(x=>[x.n,brl(x.paid),brl(x.open)]),['','r','r'])}</div><div class="card"><h2>Despesas de dezembro</h2>${tbl(['Data','Descrição','Valor'],expenses.map(e=>[dt(e[0]),e[1],brl(e[2])]),['','','r'])}</div></div>`;
+}
+function vCharges(){
+  const rows=charges.map(c=>[c.id,esc(ownerName(c.o)),c.lot,c.ref,dt(c.due),brl(c.v),pill(c.st)]);
+  return `<div class="head"><div><h1>Cobranças</h1><p>Taxas mensais por terreno</p></div>${can().fin?'<button class="btn" id="gen">Gerar cobranças de janeiro</button>':''}</div>${roBanner()}
+  <div class="tools"><select id="cs" aria-label="Situação"><option value="">Todas</option><option>paga</option><option>aberta</option><option>vencida</option></select><input id="cq" placeholder="Buscar proprietário ou terreno" aria-label="Buscar"></div><div id="ct">${tbl(['Nº','Proprietário','Terreno','Referência','Vencimento','Valor','Situação'],rows,['','','','','','r',''])}</div>`;
+}
+BIND['adm-cobrancas']=()=>{const d=()=>{const s=$('#cs').value,q=$('#cq').value.toLowerCase();$('#ct').innerHTML=tbl(['Nº','Proprietário','Terreno','Referência','Vencimento','Valor','Situação'],charges.filter(c=>(!s||c.st===s)&&(ownerName(c.o)+c.lot).toLowerCase().includes(q)).map(c=>[c.id,esc(ownerName(c.o)),c.lot,c.ref,dt(c.due),brl(c.v),pill(c.st)]),['','','','','','r',''])};$('#cs').onchange=d;$('#cq').oninput=d;
+  const g=$('#gen');if(g)g.onclick=()=>modal('Gerar cobranças',`<p>Serão criadas ${lots.filter(l=>l.o).length} cobranças de <b>Janeiro/2026</b>, uma por terreno com proprietário.</p><div class="note warn">Protótipo: nada é gravado de verdade. Valores reais dependem da próxima etapa.</div>`,'Gerar',()=>{toast('Simulação concluída (nada foi gravado).')})};
+function vPay(){
+  const rows=payments.slice().reverse().map(p=>[p.id,dt(p.d),esc(ownerName(p.o)),p.lot,p.ref,p.via,brl(p.v)]);
+  return `<div class="head"><div><h1>Pagamentos</h1><p>${payments.length} pagamentos registrados</p></div>${can().fin?'<button class="btn" id="reg">Registrar pagamento</button>':''}</div>${roBanner()}${tbl(['Recibo','Data','Proprietário','Terreno','Referência','Forma','Valor'],rows,['','','','','','','r'])}`;
+}
+BIND['adm-pagamentos']=()=>{const r=$('#reg');if(r)r.onclick=()=>{const open=charges.filter(c=>c.st!=='paga');modal('Registrar pagamento',`<label for="pc">Cobrança em aberto</label><select id="pc">${open.slice(0,40).map(c=>`<option value="${c.id}">${esc(ownerName(c.o))} · ${c.lot} · ${c.ref} · ${brl(c.v)}</option>`).join('')}</select><label for="pv">Forma</label><select id="pv"><option>PIX</option><option>Boleto</option><option>Transferência</option></select>`,'Registrar',()=>{const c=charges.find(x=>x.id===+$('#pc').value);c.st='paga';payments.push({id:5000+payments.length,o:c.o,lot:c.lot,ref:c.ref,v:c.v,d:'2026-12-21',via:$('#pv').value,cid:c.id});log('PAGAMENTO_REGISTRADO','Cobrança #'+c.id);toast('Pagamento registrado.');render()})}};
+function vAudit(){
+  if(!can().audit)return `<div class="head"><h1>Auditoria</h1></div><div class="note warn">Somente administrador e auditor acessam a auditoria.</div>`;
+  const rows=audit.map(a=>[a.d,esc(a.u),`<code>${a.a}</code>`,esc(a.t),esc(a.j)||'<span class="mute">—</span>']);
+  return `<div class="head"><div><h1>Auditoria</h1><p>Registro que não pode ser alterado nem apagado</p></div></div>${S.role==='auditor'?'<div class="note" style="margin-bottom:12px">Visão do auditor: e-mails de associados nunca aparecem. Eventos de login de associados são gravados sem e-mail.</div>':''}${tbl(['Quando','Quem','Ação','Alvo','Justificativa'],rows)}`;
+}
+function vRep(){
+  const R=[['inad','Inadimplência por proprietário','Cobranças vencidas somadas por proprietário'],['arr','Arrecadação por mês','Valor pago e em aberto em cada mês'],['sit','Proprietários por situação do portal','Liberados, pendentes e bloqueados'],['sem','Terrenos sem proprietário','Terrenos aguardando identificação']];
+  return `<div class="head"><div><h1>Relatórios</h1><p>Escolha um relatório para visualizar</p></div></div>${roBanner()}<div class="grid2">${R.map(r=>`<div class="card"><h2>${r[1]}</h2><p class="mute">${r[2]}</p><button class="btn sec sm" data-r="${r[0]}">Visualizar</button></div>`).join('')}</div><div id="rep" style="margin-top:14px"></div>`;
+}
+BIND['adm-relatorios']=()=>document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{let h='';const k=b.dataset.r;
+  if(k==='inad'){const m={};charges.filter(c=>c.st==='vencida').forEach(c=>m[c.o]=(m[c.o]||0)+c.v);h=tbl(['Proprietário','Vencido'],Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([o,v])=>[esc(ownerName(+o)),brl(v)]),['','r'])}
+  if(k==='arr')h=tbl(['Mês','Pago','Em aberto'],monthTotals().map(x=>[x.n,brl(x.paid),brl(x.open)]),['','r','r']);
+  if(k==='sit')h=tbl(['Situação','Proprietários'],['liberado','pendente','bloqueado'].map(s=>[pill(s),owners.filter(o=>o.s===s).length]),['','r']);
+  if(k==='sem')h=tbl(['Terreno'],lots.filter(l=>!l.o).map(l=>[l.code]));
+  $('#rep').innerHTML=`<div class="card"><div class="head" style="margin:0 0 10px"><h2 style="margin:0">Prévia</h2><span class="mute">Exportar PDF/Excel entra na próxima etapa</span></div>${h}</div>`;$('#rep').scrollIntoView({behavior:'smooth'})});
+
+/* ---------- Portal do associado ---------- */
+function vLogin(){return `<div class="card"><h1 style="font-size:22px">Portal do Associado</h1><p class="mute">Acesso exclusivo para proprietários de terrenos.</p>
+ <form id="lf"><label for="le">E-mail</label><input id="le" type="email" value="carlos.mendes@exemplo.invalid" autocomplete="username"><label for="lp">Senha</label><input id="lp" type="password" value="demonstracao" autocomplete="current-password"><div class="err" id="lerr"></div><button class="btn" style="width:100%;margin-top:6px" type="submit">Entrar</button></form>
+ <div class="note" style="margin-top:12px">Demonstração: já vem preenchido. Qualquer outro e-mail mostra como fica o bloqueio.</div>
+ <p style="text-align:center"><a href="#por-cadastro" style="color:var(--brand)">Sou proprietário e ainda não tenho acesso</a></p></div>`}
+function vCadastro(){
+  if(S.regDone)return `<div class="card"><h1 style="font-size:22px">Solicitação enviada</h1><p>Sua solicitação está <span class="pill warn">Pendente</span>. A administração vai conferir seus dados e o terreno informado. Você poderá entrar assim que for aprovado.</p><div class="note">Protocolo fictício: EL-2026-0${requests.length+100}</div><p><a href="#por-entrar" style="color:var(--brand)">Voltar ao login</a> · <a href="#adm-solicitacoes" style="color:var(--brand)">Ver na administração</a></p></div>`;
+  return `<div class="card"><h1 style="font-size:22px">Cadastro de proprietário</h1><p class="mute">O cadastro é público, mas o acesso só é liberado depois da aprovação da administração.</p>
+ <form id="cf"><label for="cn">Nome completo</label><input id="cn" autocomplete="name"><label for="cc">CPF</label><input id="cc" inputmode="numeric" placeholder="000.000.000-00" autocomplete="off"><label for="ce">E-mail</label><input id="ce" type="email" autocomplete="email"><label for="ct2">Telefone</label><input id="ct2" inputmode="tel"><label for="cl">Terreno (quadra e lote)</label><input id="cl" placeholder="Ex.: Q2-L03"><label style="display:flex;gap:8px;align-items:flex-start;color:var(--ink)"><input type="checkbox" id="ck" style="width:auto;margin-top:3px"> Declaro que sou o proprietário deste terreno. Moradores, familiares, cônjuges e inquilinos não têm acesso ao portal.</label><div class="err" id="cerr"></div><button class="btn" style="width:100%" type="submit">Enviar solicitação</button></form><p style="text-align:center"><a href="#por-entrar" style="color:var(--brand)">Já tenho acesso</a></p></div>`}
+function bindAuth(){
+  const lf=$('#lf');if(lf)lf.onsubmit=e=>{e.preventDefault();const em=$('#le').value.trim().toLowerCase();const o=owners.find(x=>x.e===em);
+    if(!o){$('#lerr').textContent='E-mail ou senha inválidos, ou cadastro ainda não aprovado.';return}
+    if(o.s!=='liberado'){$('#lerr').textContent=o.s==='bloqueado'?'Acesso bloqueado. Procure a administração.':'Seu cadastro ainda aguarda aprovação.';return}
+    S.portalUser=o.id;S.portalOwner=o.id;audit.unshift({d:now(),u:'associado (e-mail não registrado)',a:'LOGIN',t:'—',j:''});setHash('por-painel');go('por-painel')};
+  const cf=$('#cf');if(cf)cf.onsubmit=e=>{e.preventDefault();const c=$('#cc').value.replace(/\D/g,'');
+    if(!$('#cn').value.trim()||c.length!==11||!$('#ce').value.includes('@')||!$('#cl').value.trim()){$('#cerr').textContent='Preencha nome, CPF com 11 dígitos, e-mail e terreno.';return}
+    if(!$('#ck').checked){$('#cerr').textContent='É preciso declarar que você é o proprietário do terreno.';return}
+    requests.unshift({id:requests.length+1,n:$('#cn').value.trim(),cpf4:c.slice(-4),e:$('#ce').value.trim(),lot:$('#cl').value.trim().toUpperCase(),st:'pendente',d:'2026-12-21'});S.regDone=true;render()};
+  if(S.tab==='por-cadastro'&&!S.regDone){}
+}
+const me=()=>owners.find(o=>o.id===S.portalUser)||owners[0];
+const mine=()=>charges.filter(c=>c.o===me().id);
+function pHead(t,s){return `<div class="head"><div><h1>${t}</h1><p>${s}</p></div></div>`}
+function pPainel(){const o=me(),c=mine(),open=c.filter(x=>x.st!=='paga'),late=c.filter(x=>x.st==='vencida');
+  return pHead('Olá, '+esc(o.n.split(' ')[0]),'Terrenos: '+lots.filter(l=>l.o===o.id).map(l=>l.code).join(', '))+`<div class="grid"><div class="card kpi"><div class="l">Situação</div><div class="n" style="font-size:22px;color:${late.length?'var(--bad)':'var(--ok)'}">${late.length?'Com pendências':'Em dia'}</div></div><div class="card kpi"><div class="l">Em aberto</div><div class="n">${brl(sum(open.map(x=>x.v)))}</div><div class="d mute">${open.length} cobranças</div></div><div class="card kpi"><div class="l">Vencido</div><div class="n" style="color:var(--bad)">${brl(sum(late.map(x=>x.v)))}</div></div></div><div style="height:14px"></div>
+  <div class="card"><h2>Próximas cobranças</h2><div class="list">${open.slice(0,4).map(x=>`<div class="item"><span><b>${x.ref}</b> · ${x.lot}<br><span class="mute">vence em ${dt(x.due)}</span></span><span>${brl(x.v)} ${pill(x.st)}</span></div>`).join('')||'<span class="mute">Nenhuma cobrança em aberto.</span>'}</div></div>
+  <p class="mute">Você vê somente os dados do seu cadastro.</p>`}
+function pCob(){return pHead('Cobranças','Todas as cobranças dos seus terrenos')+tbl(['Referência','Terreno','Vencimento','Valor','Situação'],mine().map(c=>[c.ref,c.lot,dt(c.due),brl(c.v),pill(c.st)]),['','','','r',''])}
+function pPag(){const ps=payments.filter(p=>p.o===me().id);return pHead('Pagamentos','Pagamentos confirmados')+tbl(['Recibo','Data','Referência','Forma','Valor'],ps.map(p=>[p.id,dt(p.d),p.ref+' · '+p.lot,p.via,brl(p.v)]),['','','','','r'])+`<p class="mute">Download de recibos entra na próxima etapa.</p>`}
+function pPend(){const l=mine().filter(c=>c.st!=='paga');return pHead('Pendências','O que precisa da sua atenção')+`<div class="list">${l.map(c=>`<div class="item"><span><b>${c.desc}</b> · ${c.ref} · ${c.lot}<br><span class="mute">vencimento ${dt(c.due)}</span></span><span>${brl(c.v)} ${pill(c.st)}</span></div>`).join('')||'<div class="note">Você não tem pendências.</div>'}</div><div class="note" style="margin-top:12px">Para pagar, use PIX ou boleto da associação. O pagamento online entra em uma etapa futura.</div>`}
+function pSit(){const c=mine(),pg=sum(c.filter(x=>x.st==='paga').map(x=>x.v)),ab=sum(c.filter(x=>x.st==='aberta').map(x=>x.v)),vc=sum(c.filter(x=>x.st==='vencida').map(x=>x.v));
+  return pHead('Situação financeira','Resumo de outubro a dezembro de 2026')+`<div class="grid"><div class="card kpi"><div class="l">Pago</div><div class="n" style="color:var(--ok)">${brl(pg)}</div></div><div class="card kpi"><div class="l">A vencer</div><div class="n">${brl(ab)}</div></div><div class="card kpi"><div class="l">Vencido</div><div class="n" style="color:var(--bad)">${brl(vc)}</div></div></div><div style="height:14px"></div>`+tbl(['Referência','Terreno','Valor','Situação'],c.map(x=>[x.ref,x.lot,brl(x.v),pill(x.st)]),['','','r',''])}
+
+/* ---------- Início ---------- */
+const h0=location.hash.slice(1);S.tab=h0||'adm-dashboard';S.mode=S.tab.startsWith('por')?'por':'adm';render();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
