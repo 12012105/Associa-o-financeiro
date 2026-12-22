@@ -98,7 +98,7 @@ M5 ──► M3 (Portal: cobranças, pagamentos, pendências)
 - Testes: associado A não vê dados de B, associado sem vínculo ou bloqueado, e-mail/CPF mascarados.
 
 **M4 — Módulo financeiro (base)** — exige decisões D1 e D2
-- Novas tabelas (migração 0010+): competências/períodos, tarifas, leituras de água e energia (alimentadas pelo operador de leituras), despesas e categorias. Todas com RLS, sem privilégios padrão, auditoria por gatilho e escrita só por função.
+- Novas tabelas (migração 0012+): competências/períodos, tarifas, leituras de água e energia (alimentadas pelo operador de leituras), despesas e categorias. Todas com RLS, sem privilégios padrão, auditoria por gatilho e escrita só por função.
 - Leitor lança leituras (valida contra leitura anterior); tesoureiro e admin gerem tarifas e despesas; consulta e auditor só leem.
 
 **M5 — Cobranças e pagamentos**
