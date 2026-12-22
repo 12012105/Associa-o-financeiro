@@ -28,3 +28,8 @@
 - Principal ainda com service_role com TRUNCATE em profiles/audit_log (corrigido pela 0007, não aplicada) e handle_new_user antigo (0004 não aplicada).
 - Conferir no painel do Supabase principal: cadastro aberto de usuários desligado; proteção contra senhas vazadas desligada.
 - Itens informativos: review_note visível ao solicitante; aviso de CPF duplicado; índices em access_requests.owner_id e lots.previous_owner_id.
+
+## Atualização de 22/12/2026
+- Segurança da Etapa 2 fechada no banco de testes: migrações 0008 (máscara de `cpf_hmacs`) e 0009 (leitura da auditoria só por `listar_auditoria`/`contar_auditoria`). Ver `docs/RELATORIO-FINAL-ETAPA2-E-PLANO-ETAPA3.md` e `docs/EVIDENCIAS-AUDITORIA-HISTORICA.md`.
+- Etapa 3: plano e decisões em `docs/PROPOSTAS-ETAPA3-DECISOES.md`. NÃO iniciada; aguardando aprovação formal, regras financeiras confirmadas e lista de categorias/relatórios.
+- Regra de trabalho: só a branch `etapa2-telas`, só o Supabase de testes, commit e push a cada tarefa, nada na `main`, no principal ou em produção sem autorização expressa.
