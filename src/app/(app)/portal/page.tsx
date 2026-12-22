@@ -1,4 +1,5 @@
-import { exigirUsuario } from "@/lib/auth";
+import { exigirPapel } from "@/lib/auth";
+import { PAPEIS_EQUIPE } from "@/lib/papeis";
 import { Cabecalho, Kpi, Pill } from "@/components/ui";
 import { SeletorProprietario } from "@/components/SeletorProprietario";
 import { cobrancas, proprietarioPorParametro, somar, terrenosDoProprietario } from "@/lib/demo/dados";
@@ -9,7 +10,7 @@ export default async function PortalPainel({
 }: {
   searchParams: Promise<{ proprietario?: string }>;
 }) {
-  await exigirUsuario();
+  await exigirPapel(PAPEIS_EQUIPE);
   const { proprietario } = await searchParams;
   const dono = proprietarioPorParametro(proprietario);
   const minhas = cobrancas.filter((c) => c.proprietarioId === dono.id);

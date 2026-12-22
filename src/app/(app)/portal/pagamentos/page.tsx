@@ -1,4 +1,5 @@
-import { exigirUsuario } from "@/lib/auth";
+import { exigirPapel } from "@/lib/auth";
+import { PAPEIS_EQUIPE } from "@/lib/papeis";
 import { Cabecalho, Tabela } from "@/components/ui";
 import { SeletorProprietario } from "@/components/SeletorProprietario";
 import { pagamentos, proprietarioPorParametro } from "@/lib/demo/dados";
@@ -9,7 +10,7 @@ export default async function PortalPagamentos({
 }: {
   searchParams: Promise<{ proprietario?: string }>;
 }) {
-  await exigirUsuario();
+  await exigirPapel(PAPEIS_EQUIPE);
   const { proprietario } = await searchParams;
   const dono = proprietarioPorParametro(proprietario);
   const meus = pagamentos.filter((p) => p.proprietarioId === dono.id);

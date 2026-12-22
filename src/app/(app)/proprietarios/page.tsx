@@ -1,4 +1,5 @@
-import { exigirUsuario } from "@/lib/auth";
+import { exigirPapel } from "@/lib/auth";
+import { PAPEIS_EQUIPE } from "@/lib/papeis";
 import { PODE_VER_CONTATOS } from "@/lib/papeis";
 import { AvisoPrevia, Cabecalho } from "@/components/ui";
 import { ListaProprietarios } from "@/components/ListaProprietarios";
@@ -6,7 +7,7 @@ import { BotaoPrevia } from "@/components/BotaoPrevia";
 import { proprietarios, terrenosDoProprietario } from "@/lib/demo/dados";
 
 export default async function Proprietarios() {
-  const { perfil } = await exigirUsuario();
+  const { perfil } = await exigirPapel(PAPEIS_EQUIPE);
   const itens = proprietarios.map((p) => ({
     id: p.id,
     nome: p.nome,

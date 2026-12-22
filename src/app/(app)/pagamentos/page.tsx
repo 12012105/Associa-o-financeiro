@@ -1,11 +1,12 @@
-import { exigirUsuario } from "@/lib/auth";
+import { exigirPapel } from "@/lib/auth";
+import { PAPEIS_EQUIPE } from "@/lib/papeis";
 import { AvisoPrevia, Cabecalho, Tabela } from "@/components/ui";
 import { BotaoPrevia } from "@/components/BotaoPrevia";
 import { nomeProprietario, pagamentos } from "@/lib/demo/dados";
 import { brl, dataBR } from "@/lib/demo/formato";
 
 export default async function Pagamentos() {
-  const { perfil } = await exigirUsuario();
+  const { perfil } = await exigirPapel(PAPEIS_EQUIPE);
   const podeLancar = perfil.role === "admin" || perfil.role === "treasurer";
   const lista = pagamentos.slice().reverse();
 

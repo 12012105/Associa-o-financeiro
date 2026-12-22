@@ -65,6 +65,7 @@ export default async function Usuarios() {
             ["Tesoureiro", "Consulta", "Sim", "Altera", "Não"],
             ["Consulta", "Consulta", "Não", "Consulta", "Não"],
             ["Auditor", "Consulta", "Não", "Consulta", "Sim"],
+            ["Operador de leituras", "Não", "Não", "Não", "Não"],
           ]}
         />
       </div>

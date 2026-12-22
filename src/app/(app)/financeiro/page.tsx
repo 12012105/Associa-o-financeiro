@@ -1,10 +1,11 @@
-import { exigirUsuario } from "@/lib/auth";
+import { exigirPapel } from "@/lib/auth";
+import { PAPEIS_EQUIPE } from "@/lib/papeis";
 import { AvisoPrevia, Cabecalho, Kpi, Tabela } from "@/components/ui";
 import { despesas, somar, totaisPorMes } from "@/lib/demo/dados";
 import { brl, dataBR } from "@/lib/demo/formato";
 
 export default async function Financeiro() {
-  await exigirUsuario();
+  await exigirPapel(PAPEIS_EQUIPE);
   const meses = totaisPorMes();
   const receitas = meses[2]?.pago ?? 0;
   const gastos = somar(despesas.map((d) => d.valor));

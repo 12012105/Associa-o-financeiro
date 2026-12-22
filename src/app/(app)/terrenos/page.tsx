@@ -1,11 +1,12 @@
-import { exigirUsuario } from "@/lib/auth";
+import { exigirPapel } from "@/lib/auth";
+import { PAPEIS_EQUIPE } from "@/lib/papeis";
 import { AvisoPrevia, Cabecalho, Pill, Tabela } from "@/components/ui";
 import { BotaoPrevia } from "@/components/BotaoPrevia";
 import { nomeProprietario, terrenos } from "@/lib/demo/dados";
 import { dataBR } from "@/lib/demo/formato";
 
 export default async function Terrenos() {
-  const { perfil } = await exigirUsuario();
+  const { perfil } = await exigirPapel(PAPEIS_EQUIPE);
   const podeEditar = perfil.role === "admin";
   const semDono = terrenos.filter((t) => t.proprietarioId === null).length;
 

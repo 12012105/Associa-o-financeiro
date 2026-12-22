@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { exigirUsuario } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { DESCRICAO_PAPEL, ROTULO_PAPEL } from "@/lib/papeis";
@@ -20,6 +21,7 @@ export default async function Painel({
 }) {
   const { perfil } = await exigirUsuario();
   const { aviso } = await searchParams;
+  if (perfil.role === "leitor") redirect("/leituras");
   const supabase = await createClient();
 
   // Dados REAIS da Etapa 1 (somente leitura, respeitando as regras do banco).

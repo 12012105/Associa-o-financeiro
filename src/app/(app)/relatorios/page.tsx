@@ -1,10 +1,11 @@
-import { exigirUsuario } from "@/lib/auth";
+import { exigirPapel } from "@/lib/auth";
+import { PAPEIS_EQUIPE } from "@/lib/papeis";
 import { AvisoPrevia, Cabecalho, Pill, Tabela } from "@/components/ui";
 import { cobrancas, nomeProprietario, proprietarios, somar, terrenos, totaisPorMes } from "@/lib/demo/dados";
 import { brl } from "@/lib/demo/formato";
 
 export default async function Relatorios() {
-  await exigirUsuario();
+  await exigirPapel(PAPEIS_EQUIPE);
 
   const vencidoPorDono = new Map<number, number>();
   for (const c of cobrancas.filter((x) => x.situacao === "vencida")) {

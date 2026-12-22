@@ -179,3 +179,12 @@ export function proprietarioPorParametro(valor: string | undefined): Proprietari
   const achado = proprietarios.find((p) => p.id === id && p.situacao === "liberado");
   return achado ?? (proprietarios[0] as Proprietario);
 }
+
+export type LeituraAnterior = { terreno: string; aguaLitros: number; energiaKwh: number };
+
+// Última leitura fictícia de cada terreno (novembro/2026).
+export const leiturasAnteriores: LeituraAnterior[] = terrenos.map((t) => ({
+  terreno: t.codigo,
+  aguaLitros: 120000 + t.id * 3100,
+  energiaKwh: 8200 + t.id * 37,
+}));

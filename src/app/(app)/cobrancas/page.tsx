@@ -1,11 +1,12 @@
-import { exigirUsuario } from "@/lib/auth";
+import { exigirPapel } from "@/lib/auth";
+import { PAPEIS_EQUIPE } from "@/lib/papeis";
 import { AvisoPrevia, Cabecalho } from "@/components/ui";
 import { ListaCobrancas } from "@/components/ListaCobrancas";
 import { BotaoPrevia } from "@/components/BotaoPrevia";
 import { cobrancas, nomeProprietario } from "@/lib/demo/dados";
 
 export default async function Cobrancas() {
-  const { perfil } = await exigirUsuario();
+  const { perfil } = await exigirPapel(PAPEIS_EQUIPE);
   const podeLancar = perfil.role === "admin" || perfil.role === "treasurer";
   const itens = cobrancas.map((c) => ({
     id: c.id,

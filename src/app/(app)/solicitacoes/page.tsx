@@ -1,11 +1,12 @@
-import { exigirUsuario } from "@/lib/auth";
+import { exigirPapel } from "@/lib/auth";
+import { PAPEIS_EQUIPE } from "@/lib/papeis";
 import { AvisoPrevia, Cabecalho, Pill, Tabela } from "@/components/ui";
 import { BotaoPrevia } from "@/components/BotaoPrevia";
 import { solicitacoes } from "@/lib/demo/dados";
 import { dataBR } from "@/lib/demo/formato";
 
 export default async function Solicitacoes() {
-  const { perfil } = await exigirUsuario();
+  const { perfil } = await exigirPapel(PAPEIS_EQUIPE);
   const podeEditar = perfil.role === "admin";
 
   return (

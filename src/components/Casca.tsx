@@ -68,6 +68,7 @@ export function Casca({ nome, rotuloPapel, menuAdmin, menuPortal, children }: Pr
           Associação Estância da Lagoa
           <small>Sistema financeiro</small>
         </div>
+        {menuPortal.length > 0 ? (
         <div className="seg" role="group" aria-label="Área do sistema">
           <Link href="/painel" aria-current={!noPortal}>
             Administração
@@ -76,6 +77,7 @@ export function Casca({ nome, rotuloPapel, menuAdmin, menuPortal, children }: Pr
             Portal
           </Link>
         </div>
+        ) : null}
         <form action="/api/sair" method="post">
           <button type="submit" className="sair">
             Sair
