@@ -103,3 +103,9 @@ Ambiente: Supabase de TESTES. Nada no principal, na `main` ou em produção. Lin
 **Fechamento obrigatório pelo responsável (painel do Supabase de TESTES):** religar "Confirm email"; desligar "Allow new users to sign up"; apagar os 3 usuários `associacaoestancia25+aud-*`. As linhas de auditoria desses usuários permanecem (imutáveis) e passarão a aparecer como autor "removido" para o auditor.
 
 Scripts versionados em `tests/auditoria-http/` (sem senhas; só a chave publicável do projeto de testes).
+
+## 8. Fechamento verificado (22/12/2026, depois da ação do responsável no painel do projeto de testes)
+- Configuração pública do Auth do projeto de testes: `disable_signup = true` (cadastro público FECHADO) e `mailer_autoconfirm = false` ("Confirm email" LIGADO). Provedor Email segue ativo.
+- Usuários de teste `+aud-*`: 0 restantes em `auth.users` e 0 perfis; `+http-*`: 0; usuários `demo.*`: 5 mantidos.
+- Auditoria: checksum das 191 linhas anteriores aos testes `cf5651dc5ed3995ddc8f0515279fc08f` (idêntico) e 16 linhas históricas com `cpf_hmacs` intactas.
+- Projeto PRINCIPAL: a configuração de cadastro público continua sem verificação desta máquina (domínio não liberado, por decisão do responsável); o responsável informou ter conferido no painel.
