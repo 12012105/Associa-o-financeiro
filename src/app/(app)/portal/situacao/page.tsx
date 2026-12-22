@@ -1,4 +1,4 @@
-import { Aviso, Cabecalho, Pill, Tabela } from "@/components/ui";
+import { Aviso, Cabecalho, Tabela } from "@/components/ui";
 import { SeletorProprietario } from "@/components/SeletorProprietario";
 import { cobrancasDoDono, donoDoPortal } from "@/lib/portal";
 import { brl, hojeISO, somar } from "@/lib/formato";
@@ -20,7 +20,7 @@ export default async function PortalSituacao({ searchParams }: { searchParams: P
           const l = todas.filter((c) => c.codigo_terreno === cod);
           const venc = l.filter((c) => c.situacao === "aberta" && c.vencimento < hoje);
           return [<b key="c">{cod}</b>, brl(somar(l.filter((c) => c.situacao !== "quitada").map((c) => c.valor))), brl(somar(venc.map((c) => c.valor))),
-            brl(somar(l.filter((c) => c.situacao === "quitada").map((c) => c.valor))), <Pill key="s" situacao={venc.length ? "vencida" : "quitada"} />];
+            brl(somar(l.filter((c) => c.situacao === "quitada").map((c) => c.valor))), <span key="s" className={`pill ${venc.length ? "bad" : "ok"}`}>{venc.length ? "Com atraso" : "Em dia"}</span>];
         })}
         vazio="Nenhum terreno com cobranças."
       />

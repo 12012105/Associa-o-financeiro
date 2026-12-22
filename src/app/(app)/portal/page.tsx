@@ -8,7 +8,7 @@ export default async function PortalPainel({ searchParams }: { searchParams: Pro
   const { proprietario } = await searchParams;
   const { dono, opcoes, somenteVer, supabase } = await donoDoPortal(proprietario);
   if (!dono)
-    return <div>{somenteVer ? <Aviso>Nenhum proprietário cadastrado.</Aviso> : <Aviso tipo="warn">Seu acesso ainda não está vinculado a um proprietário. Fale com a administração.</Aviso>}</div>;
+    return <div>{somenteVer ? <Aviso>Nenhum proprietário cadastrado.</Aviso> : <Aviso tipo="warn">Seu acesso ao portal não está liberado ou ainda não foi vinculado a um proprietário. Fale com a administração.</Aviso>}</div>;
   const todas = await cobrancasDoDono(supabase, dono.id);
   const abertas = todas.filter((c) => c.situacao !== "quitada");
   const vencidas = abertas.filter((c) => c.situacao === "aberta" && c.vencimento < hojeISO());

@@ -12,7 +12,9 @@ export function numero(valor: number | string | null | undefined): string {
 // "2026-12-10" -> "10/12/2026" (sem fuso horário)
 export function dataBR(iso: string | null | undefined): string {
   if (!iso) return "—";
-  const [a, m, d] = iso.slice(0, 10).split("-");
+  // Data com hora (timestamptz): converte para o dia em Brasília.
+  const dia = iso.length > 10 ? new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Sao_Paulo" }).format(new Date(iso)) : iso;
+  const [a, m, d] = dia.slice(0, 10).split("-");
   return `${d}/${m}/${a}`;
 }
 

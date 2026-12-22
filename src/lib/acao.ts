@@ -12,6 +12,9 @@ export function destino(fd: FormData, padrao: string): string {
 
 function limpar(msg: string): string {
   if (/permission denied|row-level security|violates row/i.test(msg)) return "Sem permissão para essa ação.";
+  if (/duplicate key|unique constraint/i.test(msg)) return "Já existe um registro com esses dados.";
+  if (/violates check constraint|invalid input syntax|out of range/i.test(msg)) return "Valor inválido. Confira os campos preenchidos.";
+  if (/violates foreign key/i.test(msg)) return "Registro relacionado não encontrado.";
   return msg.length > 240 ? msg.slice(0, 240) + "…" : msg;
 }
 

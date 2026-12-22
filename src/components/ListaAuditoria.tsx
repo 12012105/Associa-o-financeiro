@@ -9,6 +9,7 @@ export type RegistroAuditoria = {
   record_id: string | null;
   old_data: unknown;
   new_data: unknown;
+  details?: Record<string, unknown> | null;
 };
 
 const ACOES: Record<string, string> = {
@@ -17,7 +18,33 @@ const ACOES: Record<string, string> = {
   DELETE: "Exclusão",
   LOGIN: "Entrada",
   LOGOUT: "Saída",
+  COMPETENCIA_ABERTA: "Competência aberta",
+  COMPETENCIA_FECHADA: "Competência fechada",
+  LEITURA_LANCADA: "Leitura lançada",
+  LEITURA_CORRIGIDA: "Leitura corrigida",
+  PAGAMENTO_INFORMADO: "Pagamento informado",
+  PAGAMENTO_CONFIRMADO: "Pagamento confirmado",
+  PAGAMENTO_REJEITADO: "Pagamento rejeitado",
+  CONFIRMACAO_DESFEITA: "Confirmação desfeita",
+  DESPESA_LANCADA: "Despesa lançada",
+  DESPESA_APROVADA: "Despesa aprovada",
+  DESPESA_REJEITADA: "Despesa rejeitada",
+  DESPESA_REENVIADA: "Despesa reenviada",
+  DESPESA_ESTORNADA: "Despesa estornada",
+  TERRENO_PROPRIETARIO_ALTERADO: "Proprietário do terreno alterado",
+  ACESSO_PORTAL_LIBERADO: "Acesso ao portal liberado",
+  ACESSO_PORTAL_BLOQUEADO: "Acesso ao portal bloqueado",
+  PERFIL_ALTERADO: "Perfil de usuário alterado",
+  SOLICITACAO_APROVADA: "Solicitação aprovada",
+  SOLICITACAO_REJEITADA: "Solicitação rejeitada",
+  SOLICITACAO_REABERTA: "Solicitação reaberta",
 };
+
+function resumo(d: Record<string, unknown> | null | undefined): string {
+  if (!d) return "";
+  const j = typeof d.justificativa === "string" ? d.justificativa : typeof d.motivo === "string" ? d.motivo : "";
+  return j ? `Justificativa: ${j}` : "";
+}
 
 const AUTOR_SEM_EMAIL: Record<string, string> = {
   associado: "Associado (e-mail não exibido)",
@@ -49,13 +76,14 @@ export function ListaAuditoria({ registros }: { registros: RegistroAuditoria[] }
             {autor(r)}
             {r.table_name ? ` · ${r.table_name}` : ""}
           </p>
-          {r.old_data || r.new_data ? (
+          {resumo(r.details) ? <p style={{ margin: "4px 0 0" }}>{resumo(r.details)}</p> : null}
+          {r.old_data || r.new_data || r.details ? (
             <details>
               <summary className="mute" style={{ cursor: "pointer" }}>
                 Ver dados
               </summary>
               <pre className="json">
-                {JSON.stringify({ antes: r.old_data, depois: r.new_data }, null, 2)}
+                {JSON.stringify({ antes: r.old_data, depois: r.new_data, detalhes: r.details }, null, 2)}
               </pre>
             </details>
           ) : null}
