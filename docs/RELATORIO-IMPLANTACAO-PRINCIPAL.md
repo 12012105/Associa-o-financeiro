@@ -22,3 +22,10 @@ Data: 23/12/2026. Autorizada pelo responsável no chat ("já aprovar as telas e 
 
 ## Como voltar
 Na Vercel, promover a publicação anterior (`3239727`). O banco novo mantém as tabelas da versão antiga; o esquema de backup guarda o estado anterior.
+
+## Depois da implantação (23/12/2026)
+- **Importação real concluída** às 19:02 pelo administrador: 86 terrenos, 75 proprietários, 24 hidrômetros, 19 medidores de energia. Conferida com a planilha, terreno por terreno, sem diferenças. O login do administrador na versão nova ficou confirmado.
+- **Filtro na tela Terrenos:** busca por lote ou nome, letra do lote e situação (água, luz, contribuintes, sem proprietário). Lista em ordem de letra e número.
+- **Correção:** a faixa "Ambiente de testes · dados fictícios" e a frase do relatório eram fixas e apareciam também no sistema oficial. Agora só aparecem fora da produção.
+- Testes: `tests/terrenos/filtro.py`, 17 de 17 como teste e 17 de 17 como oficial. Sem mudança no banco.
+- Estas mudanças estão na `etapa2-telas`; a publicação na `main` depende de autorização.

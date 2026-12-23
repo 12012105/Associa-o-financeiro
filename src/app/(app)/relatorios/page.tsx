@@ -1,3 +1,4 @@
+import { ambienteDeTestes } from "@/lib/ambiente";
 import { exigirPapel } from "@/lib/auth";
 import { PAPEIS_EQUIPE } from "@/lib/papeis";
 import { createClient } from "@/lib/supabase/server";
@@ -130,7 +131,7 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
       <div className="imprimir-cab"><b>Associação Estância da Lagoa</b> · [CNPJ e endereço a informar] · emitido em {dataBR(hoje)}</div>
       <h2>{titulo}</h2>
       {corpo}
-      <p className="mute">Sem multa ou juros. Dados de teste (fictícios).</p>
+      <p className="mute">Sem multa ou juros.{ambienteDeTestes() ? " Dados de teste (fictícios)." : ""}</p>
     </div>
   );
 }

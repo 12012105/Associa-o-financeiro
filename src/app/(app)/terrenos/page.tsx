@@ -4,6 +4,7 @@ import { PAPEIS_EQUIPE } from "@/lib/papeis";
 import { createClient } from "@/lib/supabase/server";
 import { Aviso, Cabecalho, Form, Pill, Retorno, Tabela } from "@/components/ui";
 import { hojeISO, rotulo } from "@/lib/formato";
+import { combinaBusca, compararCodigos, letraDoCodigo } from "@/lib/terrenos";
 import { cadastrarTerreno } from "./actions";
 
 type Linha = {
@@ -15,20 +16,39 @@ type Linha = {
   meters: { tipo: string; active: boolean }[];
 };
 
-export default async function Terrenos({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
+export default async function Terrenos({ searchParams }: { searchParams: Promise<{ q?: string; letra?: string; ver?: string; ok?: string; erro?: string }> }) {
   const { perfil } = await exigirPapel(PAPEIS_EQUIPE);
-  const { ok, erro } = await searchParams;
+  const p = await searchParams;
+  const [q, letra, ver] = [p.q, p.letra, p.ver].map((v) => (typeof v === "string" ? v : ""));
+  const { ok, erro } = p;
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("lots")
     .select("id, code, active, lot_owners(valid_from, valid_to, owners(full_name)), lot_contribuinte(comp_inicio, comp_fim), meters(tipo, active)")
     .order("code");
-  const terrenos = (data ?? []) as unknown as Linha[];
+  const terrenos = ((data ?? []) as unknown as Linha[]).sort((a, b) => compararCodigos(a.code, b.code));
   const mes = hojeISO().slice(0, 7) + "-01";
   const atuais = (t: Linha) => t.lot_owners.filter((o) => !o.valid_to || o.valid_to >= hojeISO());
   const contribuinte = (t: Linha) => t.lot_contribuinte.some((c) => c.comp_inicio <= mes && (!c.comp_fim || c.comp_fim >= mes));
   const semDono = terrenos.filter((t) => atuais(t).length === 0).length;
   const contribSemDono = terrenos.filter((t) => contribuinte(t) && atuais(t).length === 0).length;
+  const tem = (t: Linha, tipo: string) => t.meters.some((m) => m.active && m.tipo === tipo);
+  const VER: [string, string, (t: Linha) => boolean][] = [
+    ["agua", "Com água", (t) => tem(t, "agua")],
+    ["luz", "Com luz", (t) => tem(t, "energia")],
+    ["contribuinte", "Contribuintes", contribuinte],
+    ["nao-contribuinte", "Não contribuintes", (t) => !contribuinte(t)],
+    ["sem-dono", "Sem proprietário", (t) => atuais(t).length === 0],
+  ];
+  const letras = [...new Set(terrenos.map((t) => letraDoCodigo(t.code)))].filter(Boolean);
+  const criterio = VER.find(([v]) => v === ver)?.[2];
+  const filtrando = Boolean(q.trim() || letra || criterio);
+  const lista = terrenos.filter(
+    (t) =>
+      combinaBusca(q, t.code, atuais(t).map((o) => o.owners?.full_name ?? "")) &&
+      (!letra || letraDoCodigo(t.code) === (letra === "sem" ? "" : letra)) &&
+      (!criterio || criterio(t)),
+  );
   const podeEditar = perfil.role === "admin";
 
   return (
@@ -41,6 +61,23 @@ export default async function Terrenos({ searchParams }: { searchParams: Promise
           {contribSemDono} terreno(s) contribuinte(s) estão sem proprietário e ficam fora da cobrança até serem vinculados.
         </Aviso>
       ) : null}
+      <form method="get" className="tools">
+        <input name="q" defaultValue={q} placeholder="Lote ou nome" aria-label="Buscar por lote ou nome" />
+        {letras.length ? (
+          <select name="letra" defaultValue={letra} aria-label="Letra do lote">
+            <option value="">Todas as letras</option>
+            {letras.map((l) => <option key={l} value={l}>Letra {l}</option>)}
+            <option value="sem">Sem letra</option>
+          </select>
+        ) : null}
+        <select name="ver" defaultValue={ver} aria-label="Mostrar">
+          <option value="">Todos os terrenos</option>
+          {VER.map(([v, nome]) => <option key={v} value={v}>{nome}</option>)}
+        </select>
+        <button type="submit" className="btn sm">Filtrar</button>
+        {filtrando ? <Link href="/terrenos" className="btn sm sec" style={{ alignSelf: "center" }}>Limpar</Link> : null}
+      </form>
+      {filtrando ? <p className="mute" role="status">{lista.length} de {terrenos.length} terrenos</p> : null}
       <Tabela
         colunas={[
           { titulo: "Terreno" },
@@ -50,7 +87,7 @@ export default async function Terrenos({ searchParams }: { searchParams: Promise
           { titulo: "Situação", ocultarNoCelular: true },
           { titulo: "" },
         ]}
-        linhas={terrenos.map((t) => [
+        linhas={lista.map((t) => [
           <b key="c">{t.code}</b>,
           atuais(t).length ? atuais(t).map((o) => o.owners?.full_name ?? "—").join(", ") : <span key="s" className="mute">sem proprietário</span>,
           contribuinte(t) ? <Pill key="k" situacao="ativo" /> : <span key="k" className="mute">não</span>,
@@ -60,7 +97,7 @@ export default async function Terrenos({ searchParams }: { searchParams: Promise
             {podeEditar ? "Gerenciar" : "Ver"}
           </Link>,
         ])}
-        vazio="Nenhum terreno cadastrado."
+        vazio={filtrando ? "Nenhum terreno encontrado com esse filtro." : "Nenhum terreno cadastrado."}
       />
       {podeEditar ? (
         <>

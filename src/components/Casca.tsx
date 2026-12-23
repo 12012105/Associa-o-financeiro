@@ -8,6 +8,7 @@ import type { ItemMenu } from "@/lib/papeis";
 type Props = {
   nome: string;
   rotuloPapel: string;
+  teste: boolean;
   menuAdmin: ItemMenu[];
   menuPortal: ItemMenu[];
   children: React.ReactNode;
@@ -20,7 +21,7 @@ function ativo(caminho: string, href: string, todos: ItemMenu[]) {
   return !filho && caminho.startsWith(href + "/");
 }
 
-export function Casca({ nome, rotuloPapel, menuAdmin, menuPortal, children }: Props) {
+export function Casca({ nome, rotuloPapel, teste, menuAdmin, menuPortal, children }: Props) {
   const caminho = usePathname() ?? "";
   const [aberto, setAberto] = useState(false);
   const noPortal = caminho === "/portal" || caminho.startsWith("/portal/");
@@ -51,7 +52,7 @@ export function Casca({ nome, rotuloPapel, menuAdmin, menuPortal, children }: Pr
 
   return (
     <>
-      <div className="demo">AMBIENTE DE TESTES · dados fictícios · nada aqui é real</div>
+      {teste ? <div className="demo">AMBIENTE DE TESTES · dados fictícios · nada aqui é real</div> : null}
       <header className="top">
         <button
           type="button"

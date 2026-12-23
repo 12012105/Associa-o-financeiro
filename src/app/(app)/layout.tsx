@@ -1,4 +1,5 @@
 import { exigirUsuario } from "@/lib/auth";
+import { ambienteDeTestes } from "@/lib/ambiente";
 import { MENU, MENU_PORTAL, ROTULO_PAPEL } from "@/lib/papeis";
 import { Casca } from "@/components/Casca";
 
@@ -18,6 +19,7 @@ export default async function LayoutApp({
     <Casca
       nome={perfil.full_name || perfil.email}
       rotuloPapel={ROTULO_PAPEL[perfil.role]}
+      teste={ambienteDeTestes()}
       menuAdmin={menuAdmin}
       menuPortal={menuPortal}
     >
