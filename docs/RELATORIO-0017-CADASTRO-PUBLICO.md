@@ -31,7 +31,7 @@ Feita pelo responsável, com a pessoa fictícia "Maria Teste da Silva", e confer
 - Aprovação sem terreno vinculado: recusada. Com terreno: aprovada, com justificativa na auditoria.
 - Login depois da aprovação: entrou no portal. No banco, o acesso dela enxerga só o próprio cadastro e o terreno `TESTE-CAD`.
 - Auditoria do fluxo: sem CPF e sem HMAC.
-- Não conferido: tentativa de login **antes** da aprovação (não há registro de que foi feita).
+- Login **antes** da aprovação: recusado, conferido depois com outra pessoa fictícia (ver `docs/RELATORIO-0019-EMAILS.md`).
 
 ## Limites e pendências
 - **Antes de dados reais:** concluir a troca das chaves secretas do Supabase de testes, apagando a chave `default`, que o app não usa.

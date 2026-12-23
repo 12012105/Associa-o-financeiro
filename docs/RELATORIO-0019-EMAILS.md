@@ -18,6 +18,18 @@ Data: 23/12/2026. Ambiente: somente o Supabase de TESTES e a branch `etapa2-tela
 - Telas em navegador, com Supabase e Cloudflare SIMULADOS: 19 de 19 (`tests/acesso`) e 25 de 25 (`tests/cadastro`).
 - `tsc` e `next build` ok. As 3 funções do banco conferem com o arquivo.
 
+## Envio real no Preview (23/12/2026)
+Feito pelo responsável, com um e-mail verdadeiro e a pessoa fictícia "João Teste de Souza". Envio pelo Gmail do sistema (SMTP próprio no Supabase de testes). Conferido no banco e nos registros:
+- Cadastro às 17:09: solicitação pendente, usuário inativo, link enviado em seguida.
+- Confirmação pela tela do sistema às 17:10, com "E-mail confirmado" na auditoria, sem o endereço.
+- "Esqueci minha senha": link às 17:14 e senha trocada às 17:15, com registro na auditoria.
+- Login com a senha nova às 17:16: a senha foi aceita, e o sistema encerrou o acesso na hora, porque a pessoa não foi aprovada. Nenhuma sessão ficou aberta.
+- No banco, esse usuário enxerga zero proprietários, terrenos, cobranças, pagamentos, despesas, leituras e contatos.
+
+## Observado no teste
+- Depois de confirmar o e-mail, "Ir para o login" abriu o portal do `demo.proprietario`, que continuava logado naquele celular. Não é falha de permissão. Melhoria proposta, ainda sem decisão: encerrar o acesso aberto no aparelho ao confirmar o e-mail ou trocar a senha.
+
 ## Pendente
-- **Envio real:** depende da configuração em `docs/EMAILS-SUPABASE.md`. Até lá, novos cadastros ficam sem o link e não podem ser aprovados.
+- O Supabase avisa que o Gmail é voltado a mensagens pessoais: parte dos e-mails pode cair no spam. Reavaliar antes da produção.
+- Não conferido: tentativa de login com a senha antiga depois da troca.
 - As duas solicitações fictícias antigas pendentes não têm e-mail confirmado e não podem ser aprovadas. É o esperado.
