@@ -6,8 +6,10 @@ Ambiente: Supabase de TESTES (`uydymhriybxrgdthrekx`), dados fictícios. O Supab
 - `supabase/etapa2-pendente/0011_base_segura.sql`: remove privilégios padrão de novos objetos.
 - `supabase/etapa2-pendente/0012_financeiro.sql`: terrenos por vigência, contribuinte, medidores, leituras, competências, cobranças, pagamentos informados, despesas, funções de escrita (únicos caminhos de gravação) e auditoria.
 - `supabase/etapa2-pendente/0013_competencia_sequencial.sql`: a próxima competência deve ser o mês seguinte à última.
+- `supabase/etapa2-pendente/0014_transparencia_e_fim_consulta.sql`: transparência no portal e fim do perfil Consulta.
+- `supabase/etapa2-pendente/0015_fechar_gravacao_direta.sql`: cadastros só são gravados pelas funções do sistema.
 - `supabase/etapa2-pendente/seed_teste_financeiro.sql`: dados fictícios (29 cobranças, 22 leituras, 5 informes, 4 despesas).
-- Não aplicar 0002 a 0013 no principal sem autorização expressa.
+- Não aplicar 0002 a 0015 no principal sem autorização expressa.
 
 ## Telas
 | Tela | Quem acessa | Função |

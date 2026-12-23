@@ -8,4 +8,6 @@ Todos os testes rodam dentro de um bloco `DO` que simula cada perfil com `set_co
 4. Fluxo financeiro: leituras (menor que a anterior, correção), fechamento (pendência exige confirmação), fórmulas de água/energia, informe, rejeição com motivo, nova informe, confirmação, desfazer, despesas (aprova, rejeita, reenvia, estorna, não decide a própria), transferência de proprietário.
 5. Validações: valores negativos/zero, vigência em mês fechado, duplicidade, competência pulando mês (0013).
 
+6. Gravação direta por perfil em todas as tabelas, com conferência de permissões: `0015_gravacao_direta.sql` (executável, desfaz tudo ao final).
+
 Resultados: ver `docs/RELATORIO-REVISAO-FINAL-ETAPA3.md`.

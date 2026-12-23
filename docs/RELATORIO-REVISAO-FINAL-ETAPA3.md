@@ -22,7 +22,7 @@ Todos os testes de banco rodaram simulando cada perfil e foram desfeitos ao fina
 
 ## O que funcionou
 - **Permissões:** nenhum perfil leu ou gravou além do que as regras permitem. Leitor vê só medidores, leituras e competências; consulta e auditor leem mas não gravam; contatos só para admin e tesoureiro; auditoria só para admin e auditor; proprietário vê só as próprias cobranças e terrenos.
-- **Gravação direta negada** para todos os perfis, inclusive `audit_log` (imutável).
+- **Gravação direta negada** para todos os perfis nas tabelas financeiras e em `audit_log` (imutável). **CORREÇÃO (23/12/2026):** nesta revisão, o administrador ainda podia gravar direto em algumas colunas de `owners`, `owner_contacts`, `lots`, `access_requests` e `profiles` (com auditoria por gatilho). Fechado no banco de testes pela migração `0015`; ver `docs/RELATORIO-0015-GRAVACAO-DIRETA.md`.
 - **Leituras:** menor que a anterior é recusada; correção só pelo autor ou admin; após o fechamento é recusada.
 - **Fechamento:** com pendência exige confirmação; leitor não fecha; sem duplicidade; todas as cobranças têm responsável.
 - **Fórmulas:** água (R$ 60 + R$ 8 por 1.000 L excedentes, franquia × meses) e energia (kWh × tarifa) conferem em todas as cobranças geradas; meses sem leitura acumulam (ex.: 2 meses, 9.500 L = R$ 120).
@@ -62,7 +62,7 @@ Todos os testes de banco rodaram simulando cada perfil e foram desfeitos ao fina
 
 ## O que ainda falta antes do uso real
 **Obrigatório**
-1. Aplicar 0002 a 0013 no Supabase principal, **com sua autorização expressa**, em ordem e com backup (hoje o principal só tem a Etapa 1).
+1. Aplicar 0002 a 0015 no Supabase principal, **com sua autorização expressa**, em ordem e com backup (hoje o principal só tem a Etapa 1).
 2. Cadastro público real com CPF criptografado (HMAC no servidor), antispam (Turnstile) e limite de tentativas; configurar `SUPABASE_SERVICE_ROLE_KEY` e `CPF_HMAC_KEY` no Vercel (segredos só no servidor).
 3. E-mail (SMTP próprio) para confirmação e recuperação de senha.
 4. Ativar proteção contra senhas vazadas no Auth (alerta do Supabase) e confirmar que o cadastro público do Auth está fechado no principal.
