@@ -31,6 +31,7 @@ export const MENU: readonly ItemMenu[] = [
   { href: "/proprietarios", rotulo: "Proprietários", papeis: PAPEIS_EQUIPE, secao: "Cadastros" },
   { href: "/terrenos", rotulo: "Terrenos", papeis: PAPEIS_EQUIPE, secao: "Cadastros" },
   { href: "/solicitacoes", rotulo: "Solicitações de acesso", papeis: PAPEIS_EQUIPE, secao: "Cadastros" },
+  { href: "/importar", rotulo: "Importar planilha", papeis: ["admin"], secao: "Cadastros" },
   { href: "/usuarios", rotulo: "Usuários e permissões", papeis: ["admin"], secao: "Cadastros" },
   { href: "/leituras", rotulo: "Leituras", papeis: ["admin", "treasurer", "auditor", "leitor"], secao: "Mês" },
   { href: "/competencias", rotulo: "Fechamento do mês", papeis: PAPEIS_EQUIPE, secao: "Mês" },

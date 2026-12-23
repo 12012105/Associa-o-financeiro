@@ -12,8 +12,9 @@ Ambiente: Supabase de TESTES (`uydymhriybxrgdthrekx`), dados fictícios. O Supab
 - `supabase/etapa2-pendente/0017_limite_cadastro_publico.sql`: limite de tentativas do cadastro público.
 - `supabase/etapa2-pendente/0018_corrigir_proprietario.sql`: correção de nome e contatos do proprietário (tela `/proprietarios/[id]`, só administrador).
 - `supabase/etapa2-pendente/0019_confirmacao_email.sql`: aprovação só com e-mail confirmado (telas `/confirmar`, `/esqueci-senha` e `/nova-senha`).
+- `supabase/etapa2-pendente/0020_importar_cadastros.sql`: importação de terrenos e proprietários por planilha (tela `/importar`, só administrador).
 - `supabase/etapa2-pendente/seed_teste_financeiro.sql`: dados fictícios (29 cobranças, 22 leituras, 5 informes, 4 despesas).
-- Não aplicar 0002 a 0019 no principal sem autorização expressa.
+- Não aplicar 0002 a 0020 no principal sem autorização expressa.
 
 ## Telas
 | Tela | Quem acessa | Função |
