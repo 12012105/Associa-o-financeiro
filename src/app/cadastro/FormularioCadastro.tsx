@@ -7,6 +7,10 @@ import { lerCadastro } from "@/lib/cadastro";
 import { solicitarCadastro, type EstadoCadastro } from "./actions";
 
 type Turnstile = { render: (el: HTMLElement, o: Record<string, unknown>) => string; reset: (id: string) => void; remove: (id: string) => void };
+// A Cloudflare lança erro se o quadro já saiu da tela; isso nunca pode derrubar a página.
+function seguro(f: () => void) {
+  try { f(); } catch { /* o quadro não existe mais */ }
+}
 const turnstile = () => (window as unknown as { turnstile?: Turnstile }).turnstile;
 
 export function FormularioCadastro({ chaveSite }: { chaveSite: string }) {
@@ -20,13 +24,15 @@ export function FormularioCadastro({ chaveSite }: { chaveSite: string }) {
       widget.current = turnstile()!.render(caixa.current, { sitekey: chaveSite, language: "pt-br", size: "flexible" });
   }
   useEffect(() => () => {
-    if (widget.current) turnstile()?.remove(widget.current);
+    const id = widget.current;
+    if (id) seguro(() => turnstile()?.remove(id));
     widget.current = null;
   }, []);
   // O código antirrobô só vale uma vez: renova depois de cada resposta com erro.
   useEffect(() => {
-    if (estado.tentativa > 0 && widget.current) turnstile()?.reset(widget.current);
-  }, [estado.tentativa]);
+    const id = widget.current;
+    if (estado.tentativa > 0 && !estado.enviado && id) seguro(() => turnstile()?.reset(id));
+  }, [estado.tentativa, estado.enviado]);
 
   function enviar(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); // mantém os campos preenchidos se houver erro

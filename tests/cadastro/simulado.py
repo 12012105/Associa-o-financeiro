@@ -51,7 +51,7 @@ TOKEN = {"v": "BOM"}
 def abrir(b, porta=4011):
     pg = b.new_page(viewport={"width": 390, "height": 900})
     pg.route("https://challenges.cloudflare.com/**", lambda r: r.fulfill(content_type="application/javascript", body="""
-      window.__n=0;window.turnstile={render:(e)=>{window.__e=e;e.innerHTML='<input type=hidden name=cf-turnstile-response value="%s">';return 'w'},reset:()=>{window.__n++},remove:()=>{}};""" % TOKEN["v"]))
+      window.__n=0;window.turnstile={render:(e)=>{window.__e=e;e.innerHTML='<input type=hidden name=cf-turnstile-response value="%s">';return 'w'},reset:()=>{if(!window.__e.isConnected)throw new Error("quadro removido");window.__n++},remove:()=>{if(!window.__e.isConnected)throw new Error("quadro removido")}};""" % TOKEN["v"]))
     pg.goto(f"http://127.0.0.1:{porta}/cadastro"); return pg
 def preencher(pg, marcar=True, **m):
     pg.wait_for_selector("input[name=cf-turnstile-response]", state="attached")
@@ -91,6 +91,10 @@ try:
         ok("campos continuam preenchidos e antirrobô é renovado", pg.input_value("[name=nome]") == BASE["nome"] and pg.evaluate("window.__n") == 1); pg.close(); modo["rpc"] = "ok"
         modo["limite"] = False; pg = abrir(b); pedidos.clear(); preencher(pg)
         ok("limite de tentativas: recusado sem criar usuário", espera(pg, "Muitas tentativas") and not any("/admin/users" in x[1] for x in pedidos)); pg.close(); modo["limite"] = True
+        pg = abrir(b); pedidos.clear()
+        pg.route("**/cadastro", lambda r: r.fulfill(status=404, headers={"x-nextjs-action-not-found": "1", "content-type": "text/plain"}, body="Server action not found.") if r.request.method == "POST" else r.continue_())
+        preencher(pg); ok("página de versão antiga: aviso para atualizar, sem gravar", espera(pg, "A página pode estar desatualizada") and not pedidos)
+        pg.unroute("**/cadastro"); pg.get_by_role("button", name="Atualizar a página").click(); ok("botão recarrega o formulário", pg.wait_for_selector("[name=cpf]")); pg.close()
         TOKEN["v"] = "RUIM"; pg = abrir(b); pedidos.clear(); preencher(pg)
         ok("robô: recusado sem chamar o banco", espera(pg, "não é um robô") and not pedidos); pg.close(); TOKEN["v"] = "BOM"
         for porta, nome in [(4012, "sem as variáveis"), (4013, "em produção sem Turnstile real")]:
