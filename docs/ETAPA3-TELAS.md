@@ -34,4 +34,4 @@ Ambiente: Supabase de TESTES (`uydymhriybxrgdthrekx`), dados fictícios. O Supab
 Bateria de testes por perfil, anexos, PDFs oficiais (dados da associação), SMTP.
 
 ## Cores do menu (23/12/2026)
-Cada seção do menu da administração tem uma cor: Cadastros azul, Mês verde, Financeiro roxo, Controle marrom. O item aberto usa a cor da seção. Texto branco com contraste mínimo de 5,4:1. Definidas em `globals.css` (`.sc-*`). O menu do portal não mudou.
+Cada seção do menu da administração tem uma cor: Cadastros azul, Mês roxo, Financeiro verde (escolha do usuário), Controle marrom. O item aberto usa a cor da seção. Texto branco com contraste mínimo de 5,4:1. Definidas em `globals.css` (`.sc-*`). O menu do portal não mudou.
