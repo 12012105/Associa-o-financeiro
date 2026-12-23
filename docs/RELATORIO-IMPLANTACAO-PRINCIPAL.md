@@ -29,3 +29,6 @@ Na Vercel, promover a publicação anterior (`3239727`). O banco novo mantém as
 - **Correção:** a faixa "Ambiente de testes · dados fictícios" e a frase do relatório eram fixas e apareciam também no sistema oficial. Agora só aparecem fora da produção.
 - Testes: `tests/terrenos/filtro.py`, 17 de 17 como teste e 17 de 17 como oficial. Sem mudança no banco.
 - Estas mudanças estão na `etapa2-telas`; a publicação na `main` depende de autorização.
+
+## Endereço oficial (23/12/2026)
+A pedido do usuário, o domínio `estanciadalagoa.vercel.app` foi adicionado ao projeto na Vercel e já abre o sistema oficial. O endereço anterior continua funcionando. O nome do projeto não mudou, para não alterar os endereços de Preview. Usar o endereço novo no Turnstile e no "Site URL" do Supabase principal. Quem estava logado no endereço antigo precisa entrar de novo no novo.
