@@ -1,4 +1,4 @@
--- Teste da 0020. Supabase de TESTES ou Postgres local. Desfaz tudo ao final (termina com exceção 'LOG ...').
+-- Teste da 0020, com os textos da 0021 (rode com a 0021 aplicada; datas vazias estão em 0021_importar_sem_datas.sql). Supabase de TESTES ou Postgres local. Desfaz tudo ao final (termina com exceção 'LOG ...').
 -- Só dados fictícios. Códigos começam com IMP-. Cada item do LOG deve terminar em OK.
 do $$
 declare
@@ -30,17 +30,17 @@ begin
   set local role authenticated; res := public.importar_cadastros(pl, false, null); reset role;
   select (select count(*) from public.lots) + (select count(*) from public.owners) + (select count(*) from public.meters) into c1;
   lg := lg || 'conferir nao grava ' || case when c0 = c1 and not exists (select 1 from public.audit_log where id > a0) then 'OK' else 'ERRO' end || ' | ';
-  lg := lg || 'resumo ' || case when res -> 'erros' = '[]' and res -> 'resumo' = '{"terrenos":3,"proprietarios_novos":2,"proprietarios_existentes":0,"vinculos":3,"contribuintes":1,"hidrometros":1,"medidores_energia":2,"sem_proprietario":1}' then 'OK' else 'ERRO ' || res::text end || ' | ';
+  lg := lg || 'resumo ' || case when res -> 'erros' = '[]' and res -> 'resumo' @> '{"terrenos":3,"proprietarios_novos":2,"proprietarios_existentes":0,"vinculos":3,"contribuintes":1,"hidrometros":1,"medidores_energia":2,"sem_proprietario":1}' then 'OK' else 'ERRO ' || res::text end || ' | ';
 
   -- 3) cada erro é apontado, e a gravação com erro é recusada por inteiro
   for r in select * from (values
     ('codigo vazio', '{"terreno":" "}', 'Falta o código%'),
     ('sim/nao', '{"terreno":"IMP-X","contribuinte":"talvez"}', '%use Sim ou Não%'),
-    ('sem mes', '{"terreno":"IMP-X","contribuinte":"sim"}', '%primeira mensalidade%'),
+    ('mes invalido', '{"terreno":"IMP-X","contribuinte":"sim","contribuinte_desde":"13/2030"}', '%mês válido%'),
     ('mes sem contribuir', '{"terreno":"IMP-X","contribuinte":"nao","contribuinte_desde":"2030-01-01"}', '%não está marcado como contribuinte%'),
     ('numero sem medidor', '{"terreno":"IMP-X","hidrometro_numero":"1"}', '%"Tem hidrômetro" não está%'),
     ('contato sem nome', '{"terreno":"IMP-X","telefone":"11900000000"}', '%falta o nome%'),
-    ('sem data', '{"terreno":"IMP-X","proprietario":"Fulano Imp"}', '%Proprietário desde%'),
+    ('data em texto', '{"terreno":"IMP-X","proprietario":"Fulano Imp","desde":"não sei"}', '%Proprietário desde%'),
     ('data impossivel', '{"terreno":"IMP-X","proprietario":"Fulano Imp","desde":"2020-02-31"}', '%data válida%'),
     ('data futura', '{"terreno":"IMP-X","proprietario":"Fulano Imp","desde":"2099-01-01"}', '%entre 1950 e hoje%'),
     ('telefone', '{"terreno":"IMP-X","proprietario":"Fulano Imp","desde":"2020-01-01","telefone":"123"}', 'Telefone inválido%'),

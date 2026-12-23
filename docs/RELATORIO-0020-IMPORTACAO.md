@@ -29,3 +29,11 @@ Em **Cadastros › Importar planilha** (só administrador): baixar o modelo, pre
 - Não há botão para desfazer uma importação gravada.
 - Não importa leituras, saldos iniciais nem valores antigos em aberto. A primeira leitura de cada medidor é lançada na tela de Leituras.
 - **Dados reais:** só no banco principal, na implantação, com backup e autorização expressa. Nunca no banco de testes.
+
+## Atualização: importação sem as datas (migração 0021)
+Pedido do usuário em 23/12/2026. Essenciais: terreno, nome do proprietário, telefone, água, luz e se contribui. As datas são opcionais.
+- **"Proprietário desde" vazio:** o vínculo recebe 2000-01-01, a mesma marca de "sem data" já usada na 0012, e a tela do terreno mostra "Não informada". Efeito: a pessoa responde pelas cobranças desde o início do sistema.
+- **"Contribuinte" = Sim sem o mês:** o terreno é cadastrado **sem mensalidade** até o mês ser informado na tela do terreno. A lista fica no aviso e na auditoria.
+- Data preenchida e inválida continua sendo erro.
+- Testes: `testes/0021_importar_sem_datas.sql` 9 de 9 e `testes/0020_importar_cadastros.sql` 36 de 36 no Postgres local; tela em navegador 17 de 17. No Supabase de testes, função idêntica à do arquivo (md5) e versão reduzida do teste, desfeita ao final.
+- Pendência: ainda não há tela para corrigir depois a data de início do proprietário, nem para marcar o mês de vários terrenos de uma vez.

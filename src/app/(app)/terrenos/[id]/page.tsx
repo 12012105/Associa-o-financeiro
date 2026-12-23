@@ -58,7 +58,7 @@ export default async function DetalheTerreno({
           colunas={[{ titulo: "Proprietário" }, { titulo: "Desde" }, { titulo: "Até" }, { titulo: "" }]}
           linhas={vinculos.map((v) => [
             <b key="n">{v.owners?.full_name ?? "—"}</b>,
-            dataBR(v.valid_from),
+            v.valid_from === "2000-01-01" ? <span key="d" className="mute">Não informada</span> : dataBR(v.valid_from),
             v.valid_to ? dataBR(v.valid_to) : <Pill key="a" situacao="ativo" />,
             "",
           ])}

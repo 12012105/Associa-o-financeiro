@@ -153,4 +153,4 @@ Para cada falha, mande: perfil, tela, o que fez, o que apareceu e o que esperava
 | 3 | E-mail próprio | Roteiro de configuração e textos dos e-mails | Escolher o provedor SMTP e o endereço remetente |
 | 4 | Importação de terrenos e proprietários | Modelo de planilha, validação e carga em lote só no teste, com relatório de erros | A planilha real (terrenos, proprietários, datas, medidores, leituras de referência) |
 | 5 | Relatórios oficiais | Cabeçalho e rodapé com os dados da associação | Nome, CNPJ, endereço, logo; decidir se PDF no servidor é necessário |
-| 6 | Implantação no Supabase principal | Plano passo a passo: backup, ordem das migrações 0002 a 0020, verificação, retorno | **Sua autorização expressa antes de qualquer alteração** |
+| 6 | Implantação no Supabase principal | Plano passo a passo: backup, ordem das migrações 0002 a 0021, verificação, retorno | **Sua autorização expressa antes de qualquer alteração** |

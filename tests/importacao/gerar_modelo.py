@@ -47,9 +47,9 @@ txt = [("Como preencher", None), ("Onde escrever", "Só na aba Cadastro, nas lin
        ("Não coloque CPF", "O CPF é informado pelo próprio proprietário no cadastro do portal."),
        ("Terreno *", "Obrigatório. O mesmo número usado pela associação. Terreno que já existe no sistema não é alterado: aparece como erro."),
        ("Descrição", "Opcional."), ("Proprietário", "Nome completo. Vazio = terreno sem proprietário."),
-       ("Telefone e E-mail", "Opcionais. Telefone com DDD."), ("Proprietário desde", "Obrigatório quando há proprietário. Dia/mês/ano."),
+       ("Telefone e E-mail", "Opcionais. Telefone com DDD."), ("Proprietário desde", "Dia/mês/ano. Se não souber, deixe vazio: fica como não informada."),
        ("Contribuinte", "Sim = paga a mensalidade. Vazio ou Não = não paga."),
-       ("Contribuinte desde", "Mês da primeira mensalidade. Obrigatório quando Contribuinte = Sim. Precisa ser depois do último mês fechado no sistema."),
+       ("Contribuinte desde", "Mês da primeira mensalidade. Se ficar vazio, o terreno entra sem mensalidade até o mês ser informado. Precisa ser depois do último mês fechado no sistema."),
        ("Tem hidrômetro / medidor", "Sim ou Não, separados para água e energia. O número do medidor é opcional."),
        ("Mais de um proprietário", "Use uma linha para cada pessoa, repetindo o código do terreno (veja a aba Exemplo)."),
        ("Limite", "500 linhas por arquivo.")]

@@ -14,7 +14,7 @@ function Lista({ titulo, itens, classe }: { titulo: string; itens: Mensagem[]; c
     <div className={`note ${classe}`} style={{ marginBottom: 12 }}>
       <b>{titulo}</b>
       <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
-        {ordem.slice(0, 50).map((m, i) => <li key={i}>Linha {m.linha}: {m.texto}</li>)}
+        {ordem.slice(0, 50).map((m, i) => <li key={i}>{m.linha ? `Linha ${m.linha}: ` : ""}{m.texto}</li>)}
       </ul>
       {ordem.length > 50 ? <p>E mais {ordem.length - 50}.</p> : null}
     </div>
@@ -81,7 +81,7 @@ export function Importar() {
   const s = res?.resumo;
   const numeros: [string, number][] = s
     ? [["Terrenos novos", s.terrenos], ["Proprietários novos", s.proprietarios_novos], ["Já cadastrados", s.proprietarios_existentes], ["Sem proprietário", s.sem_proprietario],
-       ["Contribuintes", s.contribuintes], ["Hidrômetros", s.hidrometros], ["Medidores de energia", s.medidores_energia]]
+       ["Contribuintes", s.contribuintes], ["Contribuintes sem o mês", s.contribuintes_sem_mes ?? 0], ["Hidrômetros", s.hidrometros], ["Medidores de energia", s.medidores_energia]]
     : [];
 
   if (res?.gravado) {

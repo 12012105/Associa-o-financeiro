@@ -12,6 +12,6 @@ Todos os testes rodam dentro de um bloco `DO` que simula cada perfil com `set_co
 7. Pagamento registrado pelo tesoureiro: `0016_pagamento_tesoureiro.sql` (executável, desfaz tudo ao final).
 8. Correção de dados do proprietário: `0018_corrigir_proprietario.sql` (executável, desfaz tudo ao final).
 9. Confirmação de e-mail: `0019_confirmacao_email.sql` (executável, desfaz tudo ao final).
-10. Importação de cadastros: `0020_importar_cadastros.sql` (executável, desfaz tudo ao final).
+10. Importação de cadastros: `0020_importar_cadastros.sql` e `0021_importar_sem_datas.sql` (executáveis com a 0021 aplicada; desfazem tudo ao final).
 
 Resultados: ver `docs/RELATORIO-REVISAO-FINAL-ETAPA3.md`.

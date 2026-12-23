@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 export type Resumo = {
   terrenos: number; proprietarios_novos: number; proprietarios_existentes: number; vinculos: number;
   contribuintes: number; hidrometros: number; medidores_energia: number; sem_proprietario: number;
+  sem_data: number; contribuintes_sem_mes: number;
 };
 export type Resultado = { gravado: boolean; erros: Mensagem[]; avisos: Mensagem[]; resumo: Resumo };
 
