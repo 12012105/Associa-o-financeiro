@@ -11,5 +11,6 @@ Todos os testes rodam dentro de um bloco `DO` que simula cada perfil com `set_co
 6. Gravação direta por perfil em todas as tabelas, com conferência de permissões: `0015_gravacao_direta.sql` (executável, desfaz tudo ao final).
 7. Pagamento registrado pelo tesoureiro: `0016_pagamento_tesoureiro.sql` (executável, desfaz tudo ao final).
 8. Correção de dados do proprietário: `0018_corrigir_proprietario.sql` (executável, desfaz tudo ao final).
+9. Confirmação de e-mail: `0019_confirmacao_email.sql` (executável, desfaz tudo ao final).
 
 Resultados: ver `docs/RELATORIO-REVISAO-FINAL-ETAPA3.md`.

@@ -25,6 +25,14 @@ export function hmacIp(ip: string): string | null {
   return k ? createHmac("sha256", k).update(`ip:${ip}`).digest("hex") : null;
 }
 
+// Cliente público, separado da sessão do navegador: serve para os links de e-mail (confirmar e nova senha).
+export function clienteAvulso() {
+  const { url, chave } = lerConfigSupabase();
+  return createClient(url, chave, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, flowType: "implicit" },
+  });
+}
+
 // Cliente com a chave de servidor. O banco só deixa essa chave executar as funções do cadastro.
 export function clienteServidor() {
   const chave = (process.env.SUPABASE_SERVICE_ROLE_KEY ?? "").trim();

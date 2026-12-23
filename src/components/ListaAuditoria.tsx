@@ -18,6 +18,8 @@ const ACOES: Record<string, string> = {
   DELETE: "Exclusão",
   LOGIN: "Entrada",
   LOGOUT: "Saída",
+  EMAIL_CONFIRMADO: "E-mail confirmado",
+  SENHA_REDEFINIDA: "Senha redefinida pelo link do e-mail",
   COMPETENCIA_ABERTA: "Competência aberta",
   COMPETENCIA_FECHADA: "Competência fechada",
   LEITURA_LANCADA: "Leitura lançada",

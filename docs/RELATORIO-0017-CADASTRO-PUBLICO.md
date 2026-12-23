@@ -35,7 +35,6 @@ Feita pelo responsável, com a pessoa fictícia "Maria Teste da Silva", e confer
 
 ## Limites e pendências
 - **Antes de dados reais:** concluir a troca das chaves secretas do Supabase de testes, apagando a chave `default`, que o app não usa.
-- **O e-mail não é verificado**, porque ainda não há SMTP. O administrador deve confirmar a identidade pelo telefone antes de aprovar.
-- **Não há "esqueci minha senha"** até existir o SMTP.
+- Verificação de e-mail e "esqueci minha senha": criadas na 0019; dependem do SMTP configurado no painel. O administrador continua confirmando a identidade por telefone antes de aprovar.
 - Não há tela para corrigir o CPF de uma solicitação; a função do banco já existe. Nome e contatos do proprietário: resolvido na 0018.
 - Antes da produção: chaves reais do Turnstile, chave HMAC própria da produção guardada com segurança, e texto de privacidade revisado pela associação.

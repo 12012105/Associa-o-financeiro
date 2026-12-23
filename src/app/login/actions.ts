@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-export type EstadoLogin = { erro?: string };
+export type EstadoLogin = { erro?: string; semConfirmar?: boolean };
 
 export async function entrar(
   _anterior: EstadoLogin,
@@ -21,6 +21,11 @@ export async function entrar(
     email,
     password: senha,
   });
+
+  // O Supabase só responde isto depois de conferir a senha, então não revela nada a estranhos.
+  if (error?.code === "email_not_confirmed") {
+    return { erro: "Confirme seu e-mail pelo link que enviamos antes de entrar.", semConfirmar: true };
+  }
 
   // Mensagem genérica: não revela se o e-mail existe.
   if (error || !data.user) {

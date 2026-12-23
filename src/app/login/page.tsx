@@ -4,9 +4,9 @@ import { FormularioLogin } from "./FormularioLogin";
 export default async function PaginaLogin({
   searchParams,
 }: {
-  searchParams: Promise<{ erro?: string }>;
+  searchParams: Promise<{ erro?: string; ok?: string }>;
 }) {
-  const { erro } = await searchParams;
+  const { erro, ok } = await searchParams;
   const erroInicial =
     erro === "inativo"
       ? "Seu acesso está inativo ou não foi liberado. Fale com o administrador."
@@ -17,8 +17,9 @@ export default async function PaginaLogin({
       <div className="card">
         <h1 style={{ fontSize: 22 }}>Associação Estância da Lagoa</h1>
         <p className="mute" style={{ marginBottom: 16 }}>
-          Sistema financeiro. Acesso restrito: entre com o e-mail e a senha fornecidos pelo administrador.
+          Sistema financeiro. Acesso restrito: entre com o e-mail e a senha do seu cadastro.
         </p>
+        {ok === "senha" ? <div className="note okmsg" role="status" style={{ marginBottom: 12 }}>Senha alterada. Entre com a senha nova.</div> : null}
         <FormularioLogin erroInicial={erroInicial} />
         <p style={{ textAlign: "center", marginTop: 16 }}>
           <Link href="/cadastro" style={{ color: "var(--brand)" }}>

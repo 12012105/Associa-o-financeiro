@@ -1,38 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import Script from "next/script";
-import { startTransition, useActionState, useEffect, useRef, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
+import { Antirrobo } from "@/components/Antirrobo";
 import { lerCadastro } from "@/lib/cadastro";
 import { solicitarCadastro, type EstadoCadastro } from "./actions";
-
-type Turnstile = { render: (el: HTMLElement, o: Record<string, unknown>) => string; reset: (id: string) => void; remove: (id: string) => void };
-// A Cloudflare lança erro se o quadro já saiu da tela; isso nunca pode derrubar a página.
-function seguro(f: () => void) {
-  try { f(); } catch { /* o quadro não existe mais */ }
-}
-const turnstile = () => (window as unknown as { turnstile?: Turnstile }).turnstile;
 
 export function FormularioCadastro({ chaveSite }: { chaveSite: string }) {
   const [estado, acao, enviando] = useActionState<EstadoCadastro, FormData>(solicitarCadastro, { tentativa: 0 });
   const [erroLocal, setErroLocal] = useState("");
-  const caixa = useRef<HTMLDivElement>(null);
-  const widget = useRef<string | null>(null);
-
-  function montar() {
-    if (caixa.current && !widget.current && turnstile())
-      widget.current = turnstile()!.render(caixa.current, { sitekey: chaveSite, language: "pt-br", size: "flexible" });
-  }
-  useEffect(() => () => {
-    const id = widget.current;
-    if (id) seguro(() => turnstile()?.remove(id));
-    widget.current = null;
-  }, []);
-  // O código antirrobô só vale uma vez: renova depois de cada resposta com erro.
-  useEffect(() => {
-    const id = widget.current;
-    if (estado.tentativa > 0 && !estado.enviado && id) seguro(() => turnstile()?.reset(id));
-  }, [estado.tentativa, estado.enviado]);
 
   function enviar(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); // mantém os campos preenchidos se houver erro
@@ -47,11 +23,13 @@ export function FormularioCadastro({ chaveSite }: { chaveSite: string }) {
       <div role="status">
         <h2>Solicitação recebida</h2>
         <p>
-          A administração vai conferir seus dados e o terreno. Depois da liberação, entre com o e-mail e a senha que você criou.
+          <b>Falta confirmar seu e-mail.</b> Abra a mensagem que enviamos e clique no link. Veja também a caixa de spam.
+          Depois disso, a administração confere seus dados e libera o acesso.
         </p>
         <p className="mute">
           Se você já tinha cadastro ou uma solicitação em aberto, nada mudou. Em caso de dúvida, fale com a administração.
         </p>
+        <p><Link href="/confirmar" style={{ color: "var(--brand)" }}>Não recebi o e-mail</Link></p>
         <Link href="/login" className="btn">Voltar ao login</Link>
       </div>
     );
@@ -81,8 +59,7 @@ export function FormularioCadastro({ chaveSite }: { chaveSite: string }) {
         Seus dados são usados só para a administração conferir seu cadastro e liberar o portal. O CPF é guardado de forma
         protegida: a administração vê apenas os 4 últimos números.
       </p>
-      <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" onReady={montar} />
-      <div ref={caixa} style={{ minHeight: 65, margin: "8px 0" }} />
+      <Antirrobo chaveSite={chaveSite} tentativa={estado.tentativa} />
       <div className="err" role="alert">{erroLocal || (enviando ? "" : estado.erro ?? "")}</div>
       <button type="submit" className="btn" style={{ width: "100%" }} disabled={enviando}>
         {enviando ? "Enviando..." : "Enviar solicitação"}

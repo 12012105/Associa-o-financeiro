@@ -29,7 +29,7 @@ class Falso(BaseHTTPRequestHandler):
             if modo["rpc"] == "cpf": return self.resp(409, {"code": "23505", "message": "CPF SECRETO DUPLICADO"})
             if modo["rpc"] == "falha": return self.resp(500, {"code": "XX000", "message": "detalhe interno"})
             return self.resp(200, UID)
-        self.resp(404, {})
+        self.resp(200 if self.path.startswith("/auth/v1/resend") else 404, {})
 
 threading.Thread(target=ThreadingHTTPServer(("127.0.0.1", 4010), Falso).serve_forever, daemon=True).start()
 
@@ -73,14 +73,15 @@ try:
             ok(f"{nome}: recusado sem chamar o banco", espera(pg, msg) and not pedidos); pg.close()
         pg = abrir(b); pedidos.clear(); preencher(pg, marcar=False); ok("sem declaração: recusado", espera(pg, "É preciso declarar") and not pedidos); pg.close()
 
-        pg = abrir(b); pedidos.clear(); preencher(pg); ok("envio válido: recebido", espera(pg, "Solicitação recebida"))
+        pg = abrir(b); pedidos.clear(); preencher(pg); ok("envio válido: recebido, pedindo a confirmação", espera(pg, "Falta confirmar seu e-mail"))
         pg.screenshot(path="/tmp/cadastro-ok.png"); pg.close()
         u = next(x[2] for x in pedidos if x[1].endswith("/admin/users")); s = next(x[2] for x in pedidos if "criar_solicitacao" in x[1]); t = next(x[2] for x in pedidos if "permitir" in x[1])
         ok("CPF só em HMAC, no formato definido", s["p_cpf_hmacs"] == {"1": hmac.new(CHAVE.encode(), b"cpf:52998224725", hashlib.sha256).hexdigest()} and s["p_cpf_last4"] == "4725")
         ok("CPF completo não vai para o banco", "52998224725" not in json.dumps(pedidos) and "529.982" not in json.dumps(pedidos))
         ok("IP não vai para o banco", list(t) == ["p_ip_hash"] and len(t["p_ip_hash"]) == 64)
-        ok("sem nome/CPF nos metadados do usuário", set(u) <= {"email", "password", "email_confirm"} and u["email"] == "maria.teste@exemplo.invalid")
-        ok("chave de servidor usada só no servidor", all(x[3] == f"Bearer {SERVICO}" for x in pedidos))
+        ok("sem nome/CPF nos metadados do usuário", set(u) <= {"email", "password", "email_confirm"} and u["email"] == "maria.teste@exemplo.invalid" and u["email_confirm"] is False)
+        ok("link de confirmação pedido uma vez, só com o e-mail", [x[2]["email"] for x in pedidos if "/resend" in x[1]] == ["maria.teste@exemplo.invalid"])
+        ok("chave de servidor usada só no servidor", all((x[3] == f"Bearer {SERVICO}") == ("/resend" not in x[1]) for x in pedidos))
 
         modo["criar"] = "existe"; pg = abrir(b); pedidos.clear(); preencher(pg)
         ok("e-mail já cadastrado: mesma tela de sucesso, nada criado", espera(pg, "Solicitação recebida") and not any("criar_solicitacao" in x[1] for x in pedidos)); pg.close(); modo["criar"] = "ok"

@@ -1,0 +1,74 @@
+# Links de e-mail (confirmar, esqueci a senha, nova senha) com Supabase e Cloudflare simulados. Ver tests/cadastro/LEIA-ME.md.
+import json, os, subprocess, sys, threading, time, urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from playwright.sync_api import sync_playwright
+
+UID = "11111111-1111-4111-8111-111111111111"; T = "pkce_" + "a" * 40
+modo = {"verify": "ok", "troca": "ok", "envio": 200, "login": "email_not_confirmed"}; pedidos = []
+USER = {"id": UID, "aud": "authenticated", "role": "authenticated", "email": "x@exemplo.invalid", "app_metadata": {}, "user_metadata": {}, "created_at": "2026-01-01T00:00:00Z"}
+SES = {"access_token": "h.eyJleHAiOjQxMDAwMDAwMDAsInN1YiI6IjEifQ.s", "refresh_token": "r", "token_type": "bearer", "expires_in": 3600, "expires_at": 4100000000, "user": USER}
+
+class Falso(BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def resp(self, c, o):
+        b = json.dumps(o).encode(); self.send_response(c); self.send_header("content-type", "application/json"); self.send_header("content-length", str(len(b))); self.end_headers(); self.wfile.write(b)
+    def corpo(self):
+        o = json.loads(self.rfile.read(int(self.headers.get("content-length") or 0)) or b"{}"); pedidos.append((self.command, self.path, o)); return o
+    def do_GET(self): self.resp(401, {"code": "no_session", "msg": "x"})
+    def do_PUT(self):
+        self.corpo()
+        self.resp(200, USER) if modo["troca"] == "ok" else self.resp(422, {"code": modo["troca"], "error_code": modo["troca"], "msg": "x"})
+    def do_POST(self):
+        self.corpo(); p = self.path
+        if "/rpc/permitir" in p: return self.resp(200, True)
+        if "/verify" in p: return self.resp(200, SES) if modo["verify"] == "ok" else self.resp(403, {"code": "otp_expired", "error_code": "otp_expired", "msg": "x"})
+        if "/token" in p: return self.resp(400, {"code": modo["login"], "error_code": modo["login"], "msg": "x"})
+        if "/resend" in p or "/recover" in p: return self.resp(modo["envio"], {} if modo["envio"] == 200 else {"code": "over_email_send_rate_limit", "msg": "x"})
+        self.resp(200, None)
+
+threading.Thread(target=ThreadingHTTPServer(("127.0.0.1", 4010), Falso).serve_forever, daemon=True).start()
+log = open("/tmp/acesso.log", "w+")
+srv = subprocess.Popen(["node", "node_modules/next/dist/bin/next", "start", "-p", "4016"], stdout=log, stderr=log, env={**os.environ,
+    "NEXT_PUBLIC_SUPABASE_URL": "http://127.0.0.1:4010", "NEXT_PUBLIC_SUPABASE_ANON_KEY": "x", "SUPABASE_SERVICE_ROLE_KEY": "ficticia", "CPF_HMAC_KEY": "ficticia-0123456789-0123456789-0123456789",
+    "NODE_OPTIONS": "--require " + os.path.abspath("tests/cadastro/cloudflare-simulada.cjs")})
+U = "http://127.0.0.1:4016"; res = []
+def ok(n, c): res.append(bool(c)); print("OK  " if c else "ERRO", n)
+def espera(pg, t): pg.get_by_text(t).first.wait_for(timeout=8000); return True
+def tem(t): return [x for x in pedidos if t in x[1]]
+try:
+    for _ in range(60):
+        try: urllib.request.urlopen(U + "/login"); break
+        except Exception: time.sleep(0.5)
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=["--no-proxy-server"])
+        def abrir(c):
+            pedidos.clear(); pg = b.new_page(viewport={"width": 390, "height": 800})
+            pg.route("https://challenges.cloudflare.com/**", lambda r: r.fulfill(content_type="application/javascript", body="window.turnstile={render:(e)=>{e.innerHTML='<input type=hidden name=cf-turnstile-response value=BOM>';return 'w'},reset:()=>{},remove:()=>{}};"))
+            pg.goto(U + c); return pg
+        pg = abrir("/login"); pg.get_by_text("Esqueci minha senha").click(); pg.wait_for_url("**/esqueci-senha"); ok("login leva ao esqueci a senha", True)
+        for caminho, rota in [("/esqueci-senha", "/recover"), ("/confirmar", "/resend")]:
+            for envio in (200, 429):
+                modo["envio"] = envio; pg = abrir(caminho); pg.wait_for_selector("[name=cf-turnstile-response]", state="attached")
+                pg.fill("[name=email]", "X@Exemplo.invalid"); pg.click("button[type=submit]")
+                ok(f"{caminho} (envio {envio}): mesma resposta, pedido certo", espera(pg, "Confira seu e-mail") and tem(rota)[0][2]["email"] == "x@exemplo.invalid" and len(tem(rota)) == 1)
+        modo["envio"] = 200
+        pg = abrir(f"/confirmar?token_hash={T}&type=email"); ok("abrir o link não gasta o código", espera(pg, "Clique no botão") and not tem("/verify"))
+        pg.get_by_role("button", name="Confirmar meu e-mail").click()
+        ok("confirmar: verificado e registrado na auditoria", espera(pg, "E-mail confirmado.") and tem("/verify")[0][2].get("token_hash") == T and tem("/verify")[0][2]["type"] == "email" and tem("registrar_evento")[0][2] == {"p_acao": "EMAIL_CONFIRMADO"})
+        ok("confirmar não deixa ninguém logado", not [c for c in pg.context.cookies() if "auth-token" in c["name"]])
+        modo["verify"] = "x"; pg = abrir(f"/confirmar?token_hash={T}"); pg.get_by_role("button", name="Confirmar meu e-mail").click(); ok("link vencido: oferece outro", espera(pg, "venceu ou já foi usado") and not tem("registrar_evento")); modo["verify"] = "ok"
+        pg = abrir("/nova-senha"); ok("nova senha sem link: não abre formulário", espera(pg, "pelo link que enviamos") and pg.locator("form").count() == 0)
+        def nova(s1, s2):
+            pg = abrir(f"/nova-senha?token_hash={T}&type=recovery"); pg.fill("#senha", s1); pg.fill("#senha2", s2); pg.get_by_role("button", name="Salvar senha").click(); return pg
+        pg = nova("curta1", "curta1"); ok("senha curta: recusada sem gastar o link", espera(pg, "pelo menos 10") and not tem("/verify"))
+        pg = nova("senhaficticia1", "outrasenha123"); ok("senhas diferentes: recusadas sem gastar o link", espera(pg, "não são iguais") and not tem("/verify"))
+        pg = nova("senhaficticia1", "senhaficticia1"); ok("senha trocada: volta ao login", espera(pg, "Senha alterada"))
+        ok("troca: código de recuperação, auditoria e sessões encerradas", tem("/verify")[0][2]["type"] == "recovery" and [x for x in pedidos if x[0] == "PUT"][0][2]["password"] == "senhaficticia1" and tem("registrar_evento")[0][2] == {"p_acao": "SENHA_REDEFINIDA"} and "scope=global" in tem("/logout")[0][1])
+        modo["verify"] = "x"; pg = nova("senhaficticia1", "senhaficticia1"); ok("link de senha vencido: não troca", espera(pg, "venceu ou já foi usado") and not [x for x in pedidos if x[0] == "PUT"]); modo["verify"] = "ok"
+        modo["troca"] = "same_password"; pg = nova("senhaficticia1", "senhaficticia1"); ok("mesma senha: explica e pede link novo", espera(pg, "diferente da atual") and not tem("registrar_evento")); modo["troca"] = "ok"
+        pg = abrir("/login"); pg.fill("#email", "x@exemplo.invalid"); pg.fill("#senha", "senhaficticia1"); pg.get_by_role("button", name="Entrar").click(); ok("login sem confirmar: avisa e oferece outro link", espera(pg, "Pedir outro link de confirmação"))
+        modo["login"] = "invalid_credentials"; pg = abrir("/login"); pg.fill("#email", "x@exemplo.invalid"); pg.fill("#senha", "errada"); pg.get_by_role("button", name="Entrar").click(); ok("senha errada: mensagem genérica", espera(pg, "E-mail ou senha incorretos") and pg.get_by_text("Pedir outro link").count() == 0)
+        pg.screenshot(path="/tmp/login.png"); b.close()
+    log.seek(0); t = log.read().lower(); ok("log sem e-mail, senha ou código do link", not any(x in t for x in ["exemplo.invalid", "senhaficticia", T]))
+finally: srv.kill()
+print(f"{sum(res)} de {len(res)}"); sys.exit(0 if all(res) else 1)

@@ -62,7 +62,7 @@ Todos os testes de banco rodaram simulando cada perfil e foram desfeitos ao fina
 
 ## O que ainda falta antes do uso real
 **Obrigatório**
-1. Aplicar 0002 a 0018 no Supabase principal, **com sua autorização expressa**, em ordem e com backup (hoje o principal só tem a Etapa 1).
+1. Aplicar 0002 a 0019 no Supabase principal, **com sua autorização expressa**, em ordem e com backup (hoje o principal só tem a Etapa 1).
 2. Cadastro público real com CPF criptografado (HMAC no servidor), antispam (Turnstile) e limite de tentativas; configurar `SUPABASE_SERVICE_ROLE_KEY` e `CPF_HMAC_KEY` no Vercel (segredos só no servidor).
 3. E-mail (SMTP próprio) para confirmação e recuperação de senha.
 4. Ativar proteção contra senhas vazadas no Auth (alerta do Supabase) e confirmar que o cadastro público do Auth está fechado no principal.

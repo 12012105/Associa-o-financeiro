@@ -116,6 +116,18 @@ Use dados fictícios. CPF de teste: 529.982.247-25. E-mail terminado em `.invali
 | Aprovar vinculando a um proprietário com terreno, com justificativa | "Solicitação aprovada" |
 | Entrar com o e-mail e a senha criados | Vai ao portal e vê só os terrenos daquele proprietário |
 
+## 9. E-mails (depois de configurar `docs/EMAILS-SUPABASE.md`)
+Use um e-mail seu de verdade que ainda não tenha cadastro no banco de testes. CPF e nome fictícios.
+
+| Testar | Esperado |
+|---|---|
+| Enviar um cadastro novo | "Falta confirmar seu e-mail" e a mensagem chega na caixa ou no spam |
+| Entrar antes de confirmar | "Confirme seu e-mail pelo link que enviamos antes de entrar" |
+| Administrador, Solicitações | "Aguardando a pessoa confirmar o e-mail", sem o botão Aprovar |
+| Abrir o link e clicar em "Confirmar meu e-mail" | "E-mail confirmado."; em Solicitações aparece o botão Aprovar |
+| Login, "Esqueci minha senha" | A mensagem chega; o link abre a tela de senha nova |
+| Salvar a senha nova | Volta ao login com "Senha alterada"; a antiga não funciona mais |
+
 ## Como anotar
 Para cada falha, mande: perfil, tela, o que fez, o que apareceu e o que esperava (uma foto da tela basta). Eu corrijo na `etapa2-telas` e confirmo.
 
@@ -130,4 +142,4 @@ Para cada falha, mande: perfil, tela, o que fez, o que apareceu e o que esperava
 | 3 | E-mail próprio | Roteiro de configuração e textos dos e-mails | Escolher o provedor SMTP e o endereço remetente |
 | 4 | Importação de terrenos e proprietários | Modelo de planilha, validação e carga em lote só no teste, com relatório de erros | A planilha real (terrenos, proprietários, datas, medidores, leituras de referência) |
 | 5 | Relatórios oficiais | Cabeçalho e rodapé com os dados da associação | Nome, CNPJ, endereço, logo; decidir se PDF no servidor é necessário |
-| 6 | Implantação no Supabase principal | Plano passo a passo: backup, ordem das migrações 0002 a 0018, verificação, retorno | **Sua autorização expressa antes de qualquer alteração** |
+| 6 | Implantação no Supabase principal | Plano passo a passo: backup, ordem das migrações 0002 a 0019, verificação, retorno | **Sua autorização expressa antes de qualquer alteração** |

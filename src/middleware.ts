@@ -43,7 +43,7 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const caminho = request.nextUrl.pathname;
-  const paginaPublica = caminho === "/login" || caminho === "/cadastro";
+  const paginaPublica = ["/login", "/cadastro", "/esqueci-senha", "/nova-senha", "/confirmar"].includes(caminho);
 
   const redirecionar = (destino: string) => {
     const alvo = request.nextUrl.clone();
