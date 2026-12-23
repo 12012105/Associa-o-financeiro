@@ -1,6 +1,6 @@
 # Relatório: usuários da equipe (migração 0022)
 
-Data: 23/12/2026. Pedido do usuário: criar e inativar usuários da equipe na tela **Usuários e permissões**. Branch `etapa2-telas` e Supabase de testes. **Ainda não publicado no sistema oficial.**
+Data: 23/12/2026. Pedido do usuário: criar e inativar usuários da equipe na tela **Usuários e permissões**. Publicado no sistema oficial no mesmo dia, com autorização.
 
 ## Como funciona
 - **Novo usuário:** nome, e-mail, função e justificativa. O servidor cria a conta sem senha e mostra um link para a pessoa escolher a própria senha. O administrador envia o link (WhatsApp ou copiar). Não depende de e-mail configurado.
@@ -21,6 +21,8 @@ Data: 23/12/2026. Pedido do usuário: criar e inativar usuários da equipe na te
 - Supabase de testes: função idêntica à do arquivo (md5) e permissões conferidas.
 - **Não conferido:** criação de uma conta real com login no Preview.
 
-## Para publicar no oficial
-1. Usuário cadastra `SUPABASE_SERVICE_ROLE_KEY` do banco principal, só em Production, na Vercel.
-2. Com autorização: migração 0022 no principal e avanço da `main`.
+## Publicação no oficial (23/12/2026)
+- `SUPABASE_SERVICE_ROLE_KEY` cadastrada pelo usuário na Vercel, só em Production.
+- Migração 0022 aplicada no principal: função idêntica à do arquivo (md5), sem acesso para anônimo.
+- `main` avançou para `2948e46`; publicação READY, sem erros registrados.
+- **Não conferido:** a primeira criação de usuário real, que também confirma se a chave é a certa.
