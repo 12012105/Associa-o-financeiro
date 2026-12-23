@@ -15,7 +15,7 @@ Data: 23/12/2026. Ambiente: somente o Supabase de TESTES e a branch `etapa2-tela
 
 ## Testes
 - Banco (`testes/0019_confirmacao_email.sql`, tudo desfeito, sem alterar usuários do Auth): 11 de 11.
-- Telas em navegador, com Supabase e Cloudflare SIMULADOS: 19 de 19 (`tests/acesso`) e 25 de 25 (`tests/cadastro`).
+- Telas em navegador, com Supabase e Cloudflare SIMULADOS: 22 de 22 (`tests/acesso`) e 25 de 25 (`tests/cadastro`).
 - `tsc` e `next build` ok. As 3 funções do banco conferem com o arquivo.
 
 ## Envio real no Preview (23/12/2026)
@@ -27,7 +27,7 @@ Feito pelo responsável, com um e-mail verdadeiro e a pessoa fictícia "João Te
 - No banco, esse usuário enxerga zero proprietários, terrenos, cobranças, pagamentos, despesas, leituras e contatos.
 
 ## Observado no teste
-- Depois de confirmar o e-mail, "Ir para o login" abriu o portal do `demo.proprietario`, que continuava logado naquele celular. Não é falha de permissão. Melhoria proposta, ainda sem decisão: encerrar o acesso aberto no aparelho ao confirmar o e-mail ou trocar a senha.
+- Depois de confirmar o e-mail, "Ir para o login" abriu o portal do `demo.proprietario`, que continuava logado naquele celular. Não é falha de permissão. Melhoria aprovada e feita em 23/12: ao confirmar o e-mail ou trocar a senha, o acesso aberto naquele aparelho é encerrado, com registro de saída na auditoria. Um link vencido não desconecta ninguém.
 
 ## Pendente
 - O Supabase avisa que o Gmail é voltado a mensagens pessoais: parte dos e-mails pode cair no spam. Reavaliar antes da produção.

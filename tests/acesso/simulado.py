@@ -14,7 +14,7 @@ class Falso(BaseHTTPRequestHandler):
         b = json.dumps(o).encode(); self.send_response(c); self.send_header("content-type", "application/json"); self.send_header("content-length", str(len(b))); self.end_headers(); self.wfile.write(b)
     def corpo(self):
         o = json.loads(self.rfile.read(int(self.headers.get("content-length") or 0)) or b"{}"); pedidos.append((self.command, self.path, o)); return o
-    def do_GET(self): self.resp(401, {"code": "no_session", "msg": "x"})
+    def do_GET(self): self.resp(200, {**USER, "id": "outra"}) if modo.get("logado") else self.resp(401, {"code": "no_session", "msg": "x"})
     def do_PUT(self):
         self.corpo()
         self.resp(200, USER) if modo["troca"] == "ok" else self.resp(422, {"code": modo["troca"], "error_code": modo["troca"], "msg": "x"})
@@ -56,6 +56,15 @@ try:
         pg.get_by_role("button", name="Confirmar meu e-mail").click()
         ok("confirmar: verificado e registrado na auditoria", espera(pg, "E-mail confirmado.") and tem("/verify")[0][2].get("token_hash") == T and tem("/verify")[0][2]["type"] == "email" and tem("registrar_evento")[0][2] == {"p_acao": "EMAIL_CONFIRMADO"})
         ok("confirmar não deixa ninguém logado", not [c for c in pg.context.cookies() if "auth-token" in c["name"]])
+        modo["logado"] = True; import base64
+        ck = "base64-" + base64.urlsafe_b64encode(json.dumps({**SES, "access_token": SES["access_token"], "user": {**USER, "id": "outra"}}).encode()).decode().rstrip("=")
+        def com_outra(c):
+            pg = abrir("/confirmar"); pg.context.add_cookies([{"name": "sb-127-auth-token", "value": ck, "url": U}]); pedidos.clear(); pg.goto(U + c); return pg
+        def limpo(pg): return not [c for c in pg.context.cookies() if "auth-token" in c["name"] and c["value"]] and [x for x in tem("/logout") if "scope=local" in x[1]] and {"p_acao": "LOGOUT"} in [x[2] for x in tem("registrar_evento")]
+        pg = com_outra(f"/confirmar?token_hash={T}"); pg.get_by_role("button", name="Confirmar meu e-mail").click(); ok("confirmar com outra pessoa logada: encerra o acesso do aparelho", espera(pg, "E-mail confirmado.") and limpo(pg))
+        pg = com_outra(f"/nova-senha?token_hash={T}"); pg.fill("#senha", "senhaficticia1"); pg.fill("#senha2", "senhaficticia1"); pg.get_by_role("button", name="Salvar senha").click(); pg.wait_for_function("!location.pathname.includes('nova-senha')"); ok("trocar a senha com outra pessoa logada: encerra o acesso do aparelho", limpo(pg))
+        modo["verify"] = "x"; pg = com_outra(f"/confirmar?token_hash={T}"); pg.get_by_role("button", name="Confirmar meu e-mail").click(); ok("link vencido não desconecta ninguém", espera(pg, "venceu ou já foi usado") and not tem("/logout")); modo["verify"] = "ok"
+        modo["logado"] = False
         modo["verify"] = "x"; pg = abrir(f"/confirmar?token_hash={T}"); pg.get_by_role("button", name="Confirmar meu e-mail").click(); ok("link vencido: oferece outro", espera(pg, "venceu ou já foi usado") and not tem("registrar_evento")); modo["verify"] = "ok"
         pg = abrir("/nova-senha"); ok("nova senha sem link: não abre formulário", espera(pg, "pelo link que enviamos") and pg.locator("form").count() == 0)
         def nova(s1, s2):
