@@ -41,6 +41,10 @@ Fechar a competência é permanente no teste. Faça isso só no passo indicado.
 | Fechar marcando a caixa (**permanente**) | Cobranças geradas; competência "Fechada"; depois dá para abrir só o mês seguinte |
 | Pagamentos: rejeitar sem motivo | Recusa: "Informe a justificativa" |
 | Pagamentos: confirmar ou rejeitar com motivo | Confirma (cobrança Quitada) ou rejeita (volta Em aberto) |
+| Pagamentos: "Registrar pagamento sem portal", escolher TESTE-A | Lista só as cobranças em aberto do terreno, sem as que aguardam conferência |
+| Registrar sem justificativa | O navegador não envia |
+| Registrar uma cobrança com justificativa | "Pagamento registrado. Cobrança quitada."; no histórico aparece "Registrado pelo tesoureiro" |
+| Entrar como administrador e abrir Pagamentos | Não há o quadro de registro; pode desfazer com justificativa |
 | Despesas: lançar | Fica "Aguardando"; não há botão Aprovar |
 | Digitar /usuarios ou /auditoria | Volta ao painel com aviso de sem permissão |
 
@@ -110,4 +114,4 @@ Para cada falha, mande: perfil, tela, o que fez, o que apareceu e o que esperava
 | 3 | E-mail próprio | Roteiro de configuração e textos dos e-mails | Escolher o provedor SMTP e o endereço remetente |
 | 4 | Importação de terrenos e proprietários | Modelo de planilha, validação e carga em lote só no teste, com relatório de erros | A planilha real (terrenos, proprietários, datas, medidores, leituras de referência) |
 | 5 | Relatórios oficiais | Cabeçalho e rodapé com os dados da associação | Nome, CNPJ, endereço, logo; decidir se PDF no servidor é necessário |
-| 6 | Implantação no Supabase principal | Plano passo a passo: backup, ordem das migrações 0002 a 0015, verificação, retorno | **Sua autorização expressa antes de qualquer alteração** |
+| 6 | Implantação no Supabase principal | Plano passo a passo: backup, ordem das migrações 0002 a 0016, verificação, retorno | **Sua autorização expressa antes de qualquer alteração** |

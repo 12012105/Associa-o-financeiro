@@ -9,6 +9,12 @@ export async function conferir(fd: FormData) {
   );
 }
 
+export async function registrar(fd: FormData) {
+  return executar(fd, "/pagamentos", "Pagamento registrado. Cobrança quitada.", (s) =>
+    s.rpc("registrar_pagamento_tesoureiro", { p_cobranca: texto(fd, "cobranca"), p_justificativa: texto(fd, "justificativa") }),
+  );
+}
+
 export async function desfazer(fd: FormData) {
   return executar(fd, "/pagamentos", "Confirmação desfeita. A cobrança voltou a ficar em aberto.", (s) =>
     s.rpc("desfazer_confirmacao", { p_informe: texto(fd, "informe"), p_justificativa: texto(fd, "justificativa") }),

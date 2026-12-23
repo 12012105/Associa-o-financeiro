@@ -25,6 +25,7 @@ const ACOES: Record<string, string> = {
   PAGAMENTO_INFORMADO: "Pagamento informado",
   PAGAMENTO_CONFIRMADO: "Pagamento confirmado",
   PAGAMENTO_REJEITADO: "Pagamento rejeitado",
+  PAGAMENTO_REGISTRADO_TESOUREIRO: "Pagamento registrado pelo tesoureiro",
   CONFIRMACAO_DESFEITA: "Confirmação desfeita",
   DESPESA_LANCADA: "Despesa lançada",
   DESPESA_APROVADA: "Despesa aprovada",

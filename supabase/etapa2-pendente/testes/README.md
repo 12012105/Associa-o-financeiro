@@ -9,5 +9,6 @@ Todos os testes rodam dentro de um bloco `DO` que simula cada perfil com `set_co
 5. Validações: valores negativos/zero, vigência em mês fechado, duplicidade, competência pulando mês (0013).
 
 6. Gravação direta por perfil em todas as tabelas, com conferência de permissões: `0015_gravacao_direta.sql` (executável, desfaz tudo ao final).
+7. Pagamento registrado pelo tesoureiro: `0016_pagamento_tesoureiro.sql` (executável, desfaz tudo ao final).
 
 Resultados: ver `docs/RELATORIO-REVISAO-FINAL-ETAPA3.md`.

@@ -27,13 +27,13 @@ export type CobrancaPortal = {
   id: string; codigo_terreno: string; tipo: string; valor: string; vencimento: string; situacao: string;
   consumo: string | null; meses_cobertos: number;
   competencias: { ref: string } | null;
-  pagamentos_informados: { id: string; status: string; owner_id: string; motivo_rejeicao: string | null }[];
+  pagamentos_informados: { id: string; status: string; owner_id: string | null; motivo_rejeicao: string | null; conferido_em: string | null }[];
 };
 
 export async function cobrancasDoDono(supabase: Awaited<ReturnType<typeof createClient>>, donoId: string) {
   const { data } = await supabase
     .from("cobrancas")
-    .select("id, codigo_terreno, tipo, valor, vencimento, situacao, consumo, meses_cobertos, competencias(ref), pagamentos_informados(id, status, owner_id, motivo_rejeicao), cobranca_responsaveis!inner(owner_id)")
+    .select("id, codigo_terreno, tipo, valor, vencimento, situacao, consumo, meses_cobertos, competencias(ref), pagamentos_informados(id, status, owner_id, motivo_rejeicao, conferido_em), cobranca_responsaveis!inner(owner_id)")
     .eq("cobranca_responsaveis.owner_id", donoId)
     .order("vencimento", { ascending: false })
     .limit(500);

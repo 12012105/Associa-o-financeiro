@@ -60,6 +60,7 @@ Cada seção traz as regras consolidadas. Marquei **[APROVADA]** o que você já
 - Sem novo informe enquanto aguardando conferência ou após quitada.
 - Desfazer uma confirmação: só o administrador, com justificativa e auditoria. A cobrança volta a "em aberto", e nada é apagado.
 - Comprovante opcional. Todo o histórico é preservado.
+- **[APROVADA em 23/12/2026]** Se o proprietário pagou e não usa o portal, o tesoureiro pode registrar o pagamento por ele: sempre integral, por cobrança, com justificativa obrigatória e auditoria. Só cobrança em aberto; se já houver informe aguardando, confere-se o informe. Desfazer continua sendo só do administrador.
 
 ## 7. Despesas
 - **[APROVADA]** O tesoureiro lança, o administrador aprova.
