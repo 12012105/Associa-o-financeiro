@@ -3,7 +3,7 @@ import { exigirPapel } from "@/lib/auth";
 import { PAPEIS_EQUIPE } from "@/lib/papeis";
 import { createClient } from "@/lib/supabase/server";
 import { Aviso, Cabecalho, Form, Pill, Retorno, Tabela } from "@/components/ui";
-import { hojeISO, rotulo } from "@/lib/formato";
+import { hojeISO, mesCurto, rotulo } from "@/lib/formato";
 import { combinaBusca, compararCodigos, letraDoCodigo } from "@/lib/terrenos";
 import { cadastrarTerreno } from "./actions";
 
@@ -22,6 +22,8 @@ export default async function Terrenos({ searchParams }: { searchParams: Promise
   const [q, letra, ver] = [p.q, p.letra, p.ver].map((v) => (typeof v === "string" ? v : ""));
   const { ok, erro } = p;
   const supabase = await createClient();
+  const pendentes = await supabase.rpc("contribuintes_da_planilha");
+  const semMes = new Set((pendentes.data ?? []) as string[]);
   const { data, error } = await supabase
     .from("lots")
     .select("id, code, active, lot_owners(valid_from, valid_to, owners(full_name)), lot_contribuinte(comp_inicio, comp_fim), meters(tipo, active)")
@@ -30,14 +32,16 @@ export default async function Terrenos({ searchParams }: { searchParams: Promise
   const mes = hojeISO().slice(0, 7) + "-01";
   const atuais = (t: Linha) => t.lot_owners.filter((o) => !o.valid_to || o.valid_to >= hojeISO());
   const contribuinte = (t: Linha) => t.lot_contribuinte.some((c) => c.comp_inicio <= mes && (!c.comp_fim || c.comp_fim >= mes));
+  const futuro = (t: Linha) => t.lot_contribuinte.filter((c) => c.comp_inicio > mes).map((c) => c.comp_inicio).sort()[0];
   const semDono = terrenos.filter((t) => atuais(t).length === 0).length;
   const contribSemDono = terrenos.filter((t) => contribuinte(t) && atuais(t).length === 0).length;
   const tem = (t: Linha, tipo: string) => t.meters.some((m) => m.active && m.tipo === tipo);
   const VER: [string, string, (t: Linha) => boolean][] = [
     ["agua", "Com água", (t) => tem(t, "agua")],
     ["luz", "Com luz", (t) => tem(t, "energia")],
-    ["contribuinte", "Contribuintes", contribuinte],
-    ["nao-contribuinte", "Não contribuintes", (t) => !contribuinte(t)],
+    ["contribuinte", "Contribuintes", (t) => contribuinte(t) || Boolean(futuro(t))],
+    ["sem-mes", "Contribuintes sem o mês", (t) => semMes.has(t.id)],
+    ["nao-contribuinte", "Não contribuintes", (t) => !contribuinte(t) && !futuro(t) && !semMes.has(t.id)],
     ["sem-dono", "Sem proprietário", (t) => atuais(t).length === 0],
   ];
   const letras = [...new Set(terrenos.map((t) => letraDoCodigo(t.code)))].filter(Boolean);
@@ -56,6 +60,12 @@ export default async function Terrenos({ searchParams }: { searchParams: Promise
       <Cabecalho titulo="Terrenos" subtitulo={`${terrenos.length} terrenos · ${semDono} sem proprietário`} />
       <Retorno ok={ok} erro={erro} />
       {error ? <Aviso tipo="bad">Não foi possível carregar os terrenos.</Aviso> : null}
+      {semMes.size > 0 ? (
+        <Aviso tipo="warn">
+          <b>{semMes.size} terreno(s) vieram como contribuintes na planilha, mas falta o primeiro mês de mensalidade.</b> Sem o mês, eles não são cobrados.
+          {podeEditar ? <><br /><Link href="/terrenos/contribuintes" className="btn sm" style={{ marginTop: 8 }}>Informar o mês</Link></> : null}
+        </Aviso>
+      ) : null}
       {contribSemDono > 0 ? (
         <Aviso tipo="warn">
           {contribSemDono} terreno(s) contribuinte(s) estão sem proprietário e ficam fora da cobrança até serem vinculados.
@@ -90,7 +100,10 @@ export default async function Terrenos({ searchParams }: { searchParams: Promise
         linhas={lista.map((t) => [
           <b key="c">{t.code}</b>,
           atuais(t).length ? atuais(t).map((o) => o.owners?.full_name ?? "—").join(", ") : <span key="s" className="mute">sem proprietário</span>,
-          contribuinte(t) ? <Pill key="k" situacao="ativo" /> : <span key="k" className="mute">não</span>,
+          contribuinte(t) ? <span key="k" className="pill ok">Sim</span>
+            : futuro(t) ? <span key="k" className="pill ok">Desde {mesCurto(futuro(t))}</span>
+            : semMes.has(t.id) ? <span key="k" className="pill warn">Sim, falta o mês</span>
+            : <span key="k" className="mute">não</span>,
           t.meters.filter((m) => m.active).map((m) => rotulo(m.tipo)).join(", ") || "—",
           <Pill key="a" situacao={t.active ? "ativo" : "inativo"} />,
           <Link key="d" className="btn sm sec" href={`/terrenos/${t.id}`}>
@@ -101,6 +114,11 @@ export default async function Terrenos({ searchParams }: { searchParams: Promise
       />
       {podeEditar ? (
         <>
+          <div className="gap" />
+          <div className="card">
+            <h2>Contribuintes</h2>
+            <Link href="/terrenos/contribuintes" className="btn sec">Marcar vários de uma vez</Link>
+          </div>
           <div className="gap" />
           <div className="card">
             <h2>Cadastrar terreno</h2>

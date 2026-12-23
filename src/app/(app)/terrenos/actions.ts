@@ -55,6 +55,14 @@ export async function marcarContribuinte(fd: FormData) {
   );
 }
 
+export async function marcarContribuintes(fd: FormData) {
+  const lotes = fd.getAll("lot").map(String);
+  fd.set("voltar", "/terrenos/contribuintes");
+  return executar(fd, "/terrenos/contribuintes", `${lotes.length} terreno(s) marcados como contribuintes.`, (s) =>
+    s.rpc("marcar_contribuintes", { p_lots: lotes, p_comp_inicio: mes(texto(fd, "competencia")), p_justificativa: texto(fd, "justificativa") }),
+  );
+}
+
 export async function encerrarContribuinte(fd: FormData) {
   return executar(fd, "/terrenos", "Período de contribuinte encerrado.", (s) =>
     s.rpc("encerrar_contribuinte", {

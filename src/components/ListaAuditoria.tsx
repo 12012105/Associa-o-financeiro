@@ -40,6 +40,7 @@ const ACOES: Record<string, string> = {
   IMPORTACAO_CADASTROS: "Planilha de cadastros importada",
   MEDIDOR_CADASTRADO: "Medidor cadastrado",
   CONTRIBUINTE_MARCADO: "Terreno marcado como contribuinte",
+  LINK_SENHA_GERADO: "Link de senha gerado para a equipe",
   TERRENO_PROPRIETARIO_ADICIONADO: "Proprietário adicionado ao terreno",
   TERRENO_PROPRIETARIO_REMOVIDO: "Proprietário removido do terreno",
   TERRENO_PROPRIETARIO_ALTERADO: "Proprietário do terreno alterado",

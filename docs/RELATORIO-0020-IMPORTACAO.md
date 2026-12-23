@@ -37,3 +37,10 @@ Pedido do usuário em 23/12/2026. Essenciais: terreno, nome do proprietário, te
 - Data preenchida e inválida continua sendo erro.
 - Testes: `testes/0021_importar_sem_datas.sql` 9 de 9 e `testes/0020_importar_cadastros.sql` 36 de 36 no Postgres local; tela em navegador 17 de 17. No Supabase de testes, função idêntica à do arquivo (md5) e versão reduzida do teste, desfeita ao final.
 - Pendência: ainda não há tela para corrigir depois a data de início do proprietário, nem para marcar o mês de vários terrenos de uma vez.
+
+## Contribuintes em lote (migração 0023, 23/12/2026)
+Problema relatado: depois da importação real, a lista mostrava todos os terrenos como "não" contribuintes. Causa: os 47 com Sim entraram sem o primeiro mês, e a tela não dizia isso. A planilha do Drive foi comparada de novo e não mudou desde a importação.
+- **Lista de terrenos:** mostra "Sim", "Desde mm/aaaa" (mês futuro), "Sim, falta o mês" ou "não", com aviso e filtro próprios.
+- **Tela `/terrenos/contribuintes`** (só administrador): vem com os 47 da planilha marcados; dá para marcar ou desmarcar outros, informar o mês e gravar de uma vez, tudo ou nada, com um registro de auditoria por terreno.
+- Testes: banco local 9 de 9 (`testes/0023_contribuintes_em_lote.sql`); navegador 24 de 24 (`tests/terrenos/filtro.py`). Função idêntica no Supabase de testes (md5).
+- Publicação no oficial depende de autorização.
