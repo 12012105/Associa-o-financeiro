@@ -11,6 +11,7 @@ export function NovaSenha({ token }: { token: string }) {
     return (
       <div role="alert">
         <p>{estado.erro ? `${estado.erro} Peça um link novo para tentar outra vez.` : "Este link venceu ou já foi usado."}</p>
+        <p className="mute">Se você é da equipe da associação, peça um link novo ao administrador.</p>
         <Link href="/esqueci-senha" className="btn">Pedir outro link</Link>
       </div>
     );
