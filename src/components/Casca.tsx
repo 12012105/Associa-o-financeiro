@@ -5,6 +5,9 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import type { ItemMenu } from "@/lib/papeis";
 
+// Cor de cada seção do menu da administração (definidas em globals.css).
+const COR_SECAO: Record<string, string> = { Cadastros: "sc-cad", "Mês": "sc-mes", Financeiro: "sc-fin", Controle: "sc-con" };
+
 type Props = {
   nome: string;
   rotuloPapel: string;
@@ -32,7 +35,7 @@ export function Casca({ nome, rotuloPapel, teste, menuAdmin, menuPortal, childre
   for (const item of itens) {
     if (item.secao && item.secao !== secaoAtual) {
       nav.push(
-        <div key={`s-${item.secao}`} className="sep">
+        <div key={`s-${item.secao}`} className={`sep ${COR_SECAO[item.secao] ?? ""}`}>
           {item.secao}
         </div>,
       );
@@ -41,6 +44,7 @@ export function Casca({ nome, rotuloPapel, teste, menuAdmin, menuPortal, childre
     nav.push(
       <Link
         key={item.href}
+        className={COR_SECAO[item.secao ?? ""]}
         href={item.href}
         aria-current={ativo(caminho, item.href, itens) ? "page" : undefined}
         onClick={() => setAberto(false)}

@@ -45,6 +45,9 @@ try:
         oficial = sys.argv[1:] == ["production"]
         ok("faixa de testes só fora do oficial", g.get_by_text("AMBIENTE DE TESTES").count(), 0 if oficial else 1)
         g.goto("http://127.0.0.1:4017/relatorios"); ok("relatório sem aviso de teste no oficial", (g.get_by_text("Sem multa ou juros").count(), g.get_by_text("Dados de teste").count()), (1, 0 if oficial else 1))
+        g.goto("http://127.0.0.1:4017/terrenos"); g.get_by_role("button", name="Abrir ou fechar o menu").click(); g.wait_for_timeout(400)
+        cor = g.eval_on_selector_all("nav.side .sep", "e => e.map(x => [x.textContent, getComputedStyle(x).backgroundColor])")
+        ok("menu: 4 seções com 4 cores", (len(cor), len({c for _, c in cor})), (4, 4)); g.screenshot(path="/tmp/menu.png")
         b.close()
 finally: srv.kill()
 print(f"{sum(res)} de {len(res)}"); sys.exit(0 if all(res) else 1)

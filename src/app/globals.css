@@ -42,6 +42,13 @@ nav.side a { display: flex; align-items: center; gap: 10px; padding: 10px 12px; 
 nav.side a:hover { background: var(--soft); }
 nav.side a[aria-current="page"] { background: var(--brand); color: var(--brand-ink); font-weight: 600; }
 nav.side .sep { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; padding: 12px 12px 4px; }
+nav.side .sc-cad { --sc: #1f5fa8; }
+nav.side .sc-mes { --sc: #1d7a46; }
+nav.side .sc-fin { --sc: #6b3fa0; }
+nav.side .sc-con { --sc: #8a4b08; }
+nav.side .sep[class*="sc-"] { background: var(--sc); color: #fff; font-weight: 700; font-size: 13px; border-radius: 8px; padding: 7px 12px; margin-top: 12px; }
+nav.side a[class*="sc-"] { border-left: 4px solid var(--sc); border-radius: 0 10px 10px 0; margin-left: 4px; }
+nav.side a[class*="sc-"][aria-current="page"] { background: var(--sc); }
 nav.side .quem { margin-top: auto; padding: 12px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); }
 main.conteudo { padding: 20px; min-width: 0; max-width: 1180px; width: 100%; }
 .head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
