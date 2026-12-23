@@ -24,12 +24,18 @@ O cadastro público do Supabase Auth continua **desligado**: quem cria o usuári
 - `tsc` e `next build` ok.
 - **Falha achada no Preview (23/12) e corrigida:** enviar o formulário de uma página aberta antes de uma nova publicação derrubava a tela com erro técnico. Agora há um aviso com botão para atualizar, em todo o sistema.
 
-## Ainda não provado
-- **Integração real no Preview:** depende das variáveis `SUPABASE_SERVICE_ROLE_KEY` e `CPF_HMAC_KEY` em Preview, o que foi feito em 23/12. Falta o envio real de uma solicitação. Teste: roteiro, seção 8.
+## Integração real no Preview (23/12/2026)
+Feita pelo responsável, com a pessoa fictícia "Maria Teste da Silva", e conferida no banco de testes:
+- E-mail já cadastrado: mesma tela de sucesso, sem criar nada.
+- Envio válido: solicitação pendente, usuário inativo e sem vínculo, CPF só em HMAC e final.
+- Aprovação sem terreno vinculado: recusada. Com terreno: aprovada, com justificativa na auditoria.
+- Login depois da aprovação: entrou no portal. No banco, o acesso dela enxerga só o próprio cadastro e o terreno `TESTE-CAD`.
+- Auditoria do fluxo: sem CPF e sem HMAC.
+- Não conferido: tentativa de login **antes** da aprovação (não há registro de que foi feita).
 
 ## Limites e pendências
 - **Antes de dados reais:** concluir a troca das chaves secretas do Supabase de testes, apagando a chave `default`, que o app não usa.
 - **O e-mail não é verificado**, porque ainda não há SMTP. O administrador deve confirmar a identidade pelo telefone antes de aprovar.
 - **Não há "esqueci minha senha"** até existir o SMTP.
-- Não há tela para o administrador corrigir CPF, nome ou contato de uma solicitação. Para erro de CPF, a função do banco já existe.
+- Não há tela para corrigir o CPF de uma solicitação; a função do banco já existe. Nome e contatos do proprietário: resolvido na 0018.
 - Antes da produção: chaves reais do Turnstile, chave HMAC própria da produção guardada com segurança, e texto de privacidade revisado pela associação.

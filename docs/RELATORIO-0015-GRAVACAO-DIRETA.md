@@ -26,6 +26,6 @@ Contagens depois da migração: 15 proprietários, 12 terrenos, 7 contatos, 7 so
 
 ## Limites e pendências
 - Os testes simulam cada perfil no banco. Não houve login pelo navegador nesta rodada.
-- Não há função nem tela para corrigir nome e contatos de um proprietário, descrição de um terreno ou dados de uma solicitação. Já não havia tela para isso; a correção terá de ser criada como função, com auditoria.
+- Correção de nome e contatos do proprietário: criada na 0018. Ainda não há função nem tela para corrigir a descrição de um terreno ou os dados de uma solicitação.
 - No banco principal, a 0015 só entra na implantação, depois da 0014 e com autorização expressa.
 - Isolamento entre os dois proprietários: conferido no banco e confirmado pelo responsável no navegador em 23/12. O Proprietário 2 ainda não tem cobranças; o sentido inverso só pode ser testado após o fechamento de fev/2027.

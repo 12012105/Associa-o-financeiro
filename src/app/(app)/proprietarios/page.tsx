@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { exigirPapel } from "@/lib/auth";
 import { PAPEIS_EQUIPE } from "@/lib/papeis";
 import { createClient } from "@/lib/supabase/server";
 import { Aviso, Cabecalho, Form, Pill, Retorno, Tabela } from "@/components/ui";
+import { telefoneBR } from "@/lib/formato";
 import { cadastrarProprietario, alterarAcesso } from "./actions";
 
 type Dono = {
@@ -42,9 +44,9 @@ export default async function Proprietarios({ searchParams }: { searchParams: Pr
           ...(admin ? [{ titulo: "" }] : []),
         ]}
         linhas={donos.map((d) => [
-          <b key="n">{d.full_name}</b>,
+          <span key="n"><b>{d.full_name}</b>{admin ? <><br /><Link href={`/proprietarios/${d.id}`} style={{ color: "var(--brand)", fontSize: 13 }}>Corrigir dados</Link></> : null}</span>,
           d.lot_owners.filter((l) => !l.valid_to).map((l) => l.lots?.code).filter(Boolean).join(", ") || <span key="s" className="mute">nenhum</span>,
-          ...(verContatos ? [<span key="c" className="mute">{d.owner_contacts?.email ?? d.owner_contacts?.phone ?? "—"}</span>] : []),
+          ...(verContatos ? [<span key="c" className="mute">{[d.owner_contacts?.email, telefoneBR(d.owner_contacts?.phone)].filter(Boolean).join(" · ") || "—"}</span>] : []),
           <span key="p">
             <Pill situacao={d.portal_status} />
             {!d.profile_id && d.portal_status === "liberado" ? <><br /><span className="mute">sem usuário vinculado</span></> : null}

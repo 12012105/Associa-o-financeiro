@@ -82,3 +82,9 @@ const ROTULOS: Record<string, string> = {
 export function rotulo(s: string): string {
   return ROTULOS[s] ?? s.charAt(0).toUpperCase() + s.slice(1);
 }
+
+// "11988887777" -> "(11) 98888-7777". O que não tiver 10 ou 11 números aparece como está.
+export function telefoneBR(v: string | null | undefined): string {
+  const n = (v ?? "").replace(/\D/g, "");
+  return /^\d{10,11}$/.test(n) ? `(${n.slice(0, 2)}) ${n.slice(2, -4)}-${n.slice(-4)}` : (v ?? "");
+}

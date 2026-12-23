@@ -68,6 +68,8 @@ Repita o passo 2 (Pagamentos) logo depois do informe do proprietário.
 | Terrenos, abrir TESTE-A | Proprietários com histórico, contribuinte, medidores; formulários de trocar/adicionar |
 | Cadastrar terreno "ZZ-TESTE" e repetir o mesmo código | Cria; na repetição: "Já existe um terreno com esse código" |
 | Proprietários: cadastrar "Teste Roteiro" | Aparece na lista |
+| Proprietários, "Corrigir dados": mudar o telefone com justificativa | "Dados corrigidos."; na Auditoria aparece "Dados do proprietário corrigidos", sem o telefone |
+| Corrigir com telefone 123 | Recusa: "Telefone inválido" |
 | Bloquear/liberar acesso sem justificativa | Recusa |
 | Valores: novos valores para um mês já fechado | Recusa: "só valem a partir de uma competência ainda não fechada" |
 | Abrir competência pulando um mês | Recusa: "deve ser o mês seguinte à última" |
@@ -128,4 +130,4 @@ Para cada falha, mande: perfil, tela, o que fez, o que apareceu e o que esperava
 | 3 | E-mail próprio | Roteiro de configuração e textos dos e-mails | Escolher o provedor SMTP e o endereço remetente |
 | 4 | Importação de terrenos e proprietários | Modelo de planilha, validação e carga em lote só no teste, com relatório de erros | A planilha real (terrenos, proprietários, datas, medidores, leituras de referência) |
 | 5 | Relatórios oficiais | Cabeçalho e rodapé com os dados da associação | Nome, CNPJ, endereço, logo; decidir se PDF no servidor é necessário |
-| 6 | Implantação no Supabase principal | Plano passo a passo: backup, ordem das migrações 0002 a 0017, verificação, retorno | **Sua autorização expressa antes de qualquer alteração** |
+| 6 | Implantação no Supabase principal | Plano passo a passo: backup, ordem das migrações 0002 a 0018, verificação, retorno | **Sua autorização expressa antes de qualquer alteração** |
