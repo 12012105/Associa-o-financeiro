@@ -100,6 +100,20 @@ O perfil Consulta foi retirado. Os usuários `demo.consulta` e `t-consulta` est�
 | Entrar como Proprietário 2 | Vê o mesmo resumo e nenhuma cobrança do Proprietário 1 |
 | Administrador em "Portal" | Painel só mostra "Visualização somente leitura", sem informar pagamento |
 
+## 8. Cadastro público
+Use dados fictícios. CPF de teste: 529.982.247-25. E-mail terminado em `.invalid`.
+
+| Testar | Esperado |
+|---|---|
+| Sair do sistema e abrir "/cadastro" pela tela de login | Formulário com o aviso "Ambiente de testes" |
+| CPF 111.111.111-11 | Recusa: "CPF inválido" |
+| Enviar com dados válidos | "Solicitação recebida" |
+| Tentar entrar com o e-mail e a senha criados | Recusa: acesso não liberado |
+| Enviar de novo com o mesmo e-mail | A mesma tela de "Solicitação recebida"; não aparece solicitação nova |
+| Administrador, Solicitações | A solicitação aparece "Pendente", com e-mail, telefone e só o final do CPF |
+| Aprovar vinculando a um proprietário com terreno, com justificativa | "Solicitação aprovada" |
+| Entrar com o e-mail e a senha criados | Vai ao portal e vê só os terrenos daquele proprietário |
+
 ## Como anotar
 Para cada falha, mande: perfil, tela, o que fez, o que apareceu e o que esperava (uma foto da tela basta). Eu corrijo na `etapa2-telas` e confirmo.
 
@@ -114,4 +128,4 @@ Para cada falha, mande: perfil, tela, o que fez, o que apareceu e o que esperava
 | 3 | E-mail próprio | Roteiro de configuração e textos dos e-mails | Escolher o provedor SMTP e o endereço remetente |
 | 4 | Importação de terrenos e proprietários | Modelo de planilha, validação e carga em lote só no teste, com relatório de erros | A planilha real (terrenos, proprietários, datas, medidores, leituras de referência) |
 | 5 | Relatórios oficiais | Cabeçalho e rodapé com os dados da associação | Nome, CNPJ, endereço, logo; decidir se PDF no servidor é necessário |
-| 6 | Implantação no Supabase principal | Plano passo a passo: backup, ordem das migrações 0002 a 0016, verificação, retorno | **Sua autorização expressa antes de qualquer alteração** |
+| 6 | Implantação no Supabase principal | Plano passo a passo: backup, ordem das migrações 0002 a 0017, verificação, retorno | **Sua autorização expressa antes de qualquer alteração** |

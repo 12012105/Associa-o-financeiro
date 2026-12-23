@@ -9,8 +9,9 @@ Ambiente: Supabase de TESTES (`uydymhriybxrgdthrekx`), dados fictícios. O Supab
 - `supabase/etapa2-pendente/0014_transparencia_e_fim_consulta.sql`: transparência no portal e fim do perfil Consulta.
 - `supabase/etapa2-pendente/0015_fechar_gravacao_direta.sql`: cadastros só são gravados pelas funções do sistema.
 - `supabase/etapa2-pendente/0016_pagamento_registrado_pelo_tesoureiro.sql`: o tesoureiro registra o pagamento de quem não usa o portal.
+- `supabase/etapa2-pendente/0017_limite_cadastro_publico.sql`: limite de tentativas do cadastro público.
 - `supabase/etapa2-pendente/seed_teste_financeiro.sql`: dados fictícios (29 cobranças, 22 leituras, 5 informes, 4 despesas).
-- Não aplicar 0002 a 0016 no principal sem autorização expressa.
+- Não aplicar 0002 a 0017 no principal sem autorização expressa.
 
 ## Telas
 | Tela | Quem acessa | Função |
@@ -26,4 +27,4 @@ Ambiente: Supabase de TESTES (`uydymhriybxrgdthrekx`), dados fictícios. O Supab
 | /portal/* | proprietário (equipe vê como) | cobranças, informar pagamento |
 
 ## Pendente
-Bateria de testes por perfil, anexos, PDFs oficiais (dados da associação), SMTP, cadastro público com CPF (M2).
+Bateria de testes por perfil, anexos, PDFs oficiais (dados da associação), SMTP.

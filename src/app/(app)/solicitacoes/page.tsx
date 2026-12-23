@@ -5,14 +5,14 @@ import { Aviso, Cabecalho, Form, Pill, Retorno, Tabela } from "@/components/ui";
 import { dataBR } from "@/lib/formato";
 import { aprovar, rejeitar, reabrir } from "./actions";
 
-type Sol = { id: string; full_name: string; cpf_last4: string | null; lot_code_informed: string | null; status: string; review_note: string | null; created_at: string };
+type Sol = { id: string; full_name: string; email: string; phone: string | null; cpf_last4: string | null; lot_code_informed: string | null; status: string; review_note: string | null; created_at: string };
 
 export default async function Solicitacoes({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
   const { perfil } = await exigirPapel(PAPEIS_EQUIPE);
   const { ok, erro } = await searchParams;
   const supabase = await createClient();
   const [s, o] = await Promise.all([
-    supabase.from("access_requests").select("id, full_name, cpf_last4, lot_code_informed, status, review_note, created_at").order("created_at", { ascending: false }).limit(200),
+    supabase.from("access_requests").select("id, full_name, email, phone, cpf_last4, lot_code_informed, status, review_note, created_at").order("created_at", { ascending: false }).limit(200),
     supabase.from("owners").select("id, full_name").eq("active", true).is("profile_id", null).order("full_name"),
   ]);
   const lista = (s.data ?? []) as unknown as Sol[];
@@ -21,13 +21,13 @@ export default async function Solicitacoes({ searchParams }: { searchParams: Pro
 
   return (
     <div>
-      <Cabecalho titulo="Solicitações de acesso" subtitulo="Cadastros feitos no portal público, aguardando validação do administrador." />
+      <Cabecalho titulo="Solicitações de acesso" subtitulo="Cadastros feitos na página pública, aguardando validação do administrador." />
       <Retorno ok={ok} erro={erro} />
       {s.error ? <Aviso tipo="bad">Não foi possível carregar as solicitações.</Aviso> : null}
       <Tabela
         colunas={[{ titulo: "Solicitante" }, { titulo: "Terreno informado", ocultarNoCelular: true }, { titulo: "Data", ocultarNoCelular: true }, { titulo: "Situação" }, { titulo: "" }]}
         linhas={lista.map((x) => [
-          <span key="n"><b>{x.full_name}</b><br /><span className="mute">CPF final {x.cpf_last4 ?? "—"}</span></span>,
+          <span key="n"><b>{x.full_name}</b><br /><span className="mute">CPF final {x.cpf_last4 ?? "—"}<br />{x.email}{x.phone ? <><br />{x.phone}</> : null}</span></span>,
           x.lot_code_informed ?? "—",
           dataBR(x.created_at),
           <span key="s"><Pill situacao={x.status === "pendente" ? "pendente" : x.status === "aprovada" ? "aprovada" : "rejeitada"} />{x.review_note ? <><br /><span className="mute">{x.review_note}</span></> : null}</span>,
