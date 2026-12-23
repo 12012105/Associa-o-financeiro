@@ -9,6 +9,9 @@ Data: 23/12/2026. Pedido do usuário: criar e inativar usuários da equipe na te
 - **Mudar função:** separado. Na própria linha do administrador não há botões.
 - Logins de proprietários ficam numa lista à parte.
 
+## Endereço do link
+No sistema oficial o link usa sempre `https://estanciadalagoa.vercel.app`, mesmo que o administrador tenha entrado pelo endereço antigo. No Preview, usa o endereço aberto.
+
 ## Segurança
 - O link vale como senha: uso único, 1 hora (padrão do Supabase). Não vai para log, banco ou auditoria.
 - Se a função não puder ser definida, a conta recém-criada é apagada.

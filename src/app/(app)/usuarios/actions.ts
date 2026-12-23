@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { exigirPapel } from "@/lib/auth";
 import { executar, texto } from "@/lib/acao";
+import { ambienteDeTestes, ENDERECO_OFICIAL } from "@/lib/ambiente";
 import { emailValido } from "@/lib/cadastro";
 import { clienteServidor } from "@/lib/servidor/segredos";
 import { createClient } from "@/lib/supabase/server";
@@ -32,7 +33,8 @@ async function gerarLink(servidor: NonNullable<ReturnType<typeof clienteServidor
     return null;
   }
   const h = await headers();
-  return `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}/nova-senha?token_hash=${encodeURIComponent(token)}&type=recovery`;
+  const base = ambienteDeTestes() ? `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}` : ENDERECO_OFICIAL;
+  return `${base}/nova-senha?token_hash=${encodeURIComponent(token)}&type=recovery`;
 }
 
 export async function criarUsuario(_anterior: EstadoLinkEquipe, fd: FormData): Promise<EstadoLinkEquipe> {

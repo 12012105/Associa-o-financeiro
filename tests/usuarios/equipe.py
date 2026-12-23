@@ -25,8 +25,8 @@ class H(BaseHTTPRequestHandler):
         if "autorizar_link" in p: return self.r({"code": "P0001", "message": "O usuário está inativo."}, 400) if modo.get("aut") else self.r("tes@exemplo.invalid")
         self.r(None)
 threading.Thread(target=ThreadingHTTPServer(("127.0.0.1", 4010), H).serve_forever, daemon=True).start()
-sem = sys.argv[1:] == ["sem-chave"]; log = open("/tmp/eq.log", "w+")
-srv = subprocess.Popen(["node", "node_modules/next/dist/bin/next", "start", "-p", "4017"], env={**os.environ, "NEXT_PUBLIC_SUPABASE_URL": "http://127.0.0.1:4010", "NEXT_PUBLIC_SUPABASE_ANON_KEY": "x", "SUPABASE_SERVICE_ROLE_KEY": "" if sem else "servidor-ficticia"}, stdout=log, stderr=log)
+oficial = sys.argv[1:] == ["production"]; sem = sys.argv[1:] == ["sem-chave"]; log = open("/tmp/eq.log", "w+")
+srv = subprocess.Popen(["node", "node_modules/next/dist/bin/next", "start", "-p", "4017"], env={**os.environ, "NEXT_PUBLIC_SUPABASE_URL": "http://127.0.0.1:4010", "NEXT_PUBLIC_SUPABASE_ANON_KEY": "x", "VERCEL_ENV": "production" if oficial else "", "SUPABASE_SERVICE_ROLE_KEY": "" if sem else "servidor-ficticia"}, stdout=log, stderr=log)
 b64 = lambda o: base64.urlsafe_b64encode(json.dumps(o).encode()).decode().rstrip("=")
 exp = int(time.time()) + 3600; tok = b64({"alg": "HS256", "typ": "JWT"}) + "." + b64({"sub": U, "exp": exp, "role": "authenticated"}) + ".x"
 ck = "base64-" + b64({"access_token": tok, "refresh_token": "r", "token_type": "bearer", "expires_in": 3600, "expires_at": exp, "user": {"id": U}})
@@ -44,11 +44,11 @@ try:
         if sem: ok("sem a chave: explica e não cria", ve("Falta configurar a chave") and not tem("/admin/"))
         else:
             ok("mostra o link", ve("Link de Novo Tesoureiro pronto")); k = g.get_by_label("Link para criar a senha").input_value()
-            ok("link do próprio site", k == f"{W}/nova-senha?token_hash={TK}&type=recovery"); u = tem("/admin/users")[0]
+            ok("link com o endereço certo", k == f"{'https://estanciadalagoa.vercel.app' if oficial else W}/nova-senha?token_hash={TK}&type=recovery"); u = tem("/admin/users")[0]
             ok("conta criada sem senha, com a chave do servidor", u[2]["email"] == "novo@exemplo.invalid" and "password" not in u[2] and u[2]["user_metadata"]["full_name"] == "Novo Tesoureiro" and "servidor-ficticia" in u[3])
             r = tem("alterar_perfil")[0]; ok("função dada com a sessão do administrador", r[2] == {"p_user": N, "p_role": "treasurer", "p_active": True, "p_justificativa": "eleito"} and tok in r[3])
             ok("mensagem pronta para WhatsApp", TK in g.get_by_text("Enviar pelo WhatsApp").get_attribute("href")); g.screenshot(path="/tmp/eq-link.png", full_page=True)
-            g2 = c.new_page(); g2.goto(k); ok("link abre a tela de criar senha", g2.locator("#senha").count() == 1); g2.close()
+            g2 = c.new_page(); g2.goto(k.replace("https://estanciadalagoa.vercel.app", W)); ok("link abre a tela de criar senha", g2.locator("#senha").count() == 1); g2.close()
             nova(existe=1); ok("e-mail repetido: explica e mantém o que foi digitado", ve("Já existe um login com esse e-mail") and g.input_value("#nu-nome") == "Novo Tesoureiro" and not tem("alterar_perfil"))
             nova(perfil=1); ok("falha na função: desfaz a conta", ve("O usuário não foi criado") and [x for x in ped if x[0] == "DELETE" and N in x[1]] and not tem("generate_link"))
             nova(link=1); ok("falha no link: avisa que a pessoa foi criada", ve("foi criado, mas o link falhou"))
