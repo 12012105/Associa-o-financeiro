@@ -226,6 +226,10 @@ def restaurar_banco(url: str, pasta: Path, d: Diario):
             raise Falha("RECUSADO: o destino já tem baldes de arquivos.")
         if c.execute("select to_regclass('supabase_migrations.schema_migrations')").fetchone()[0] and not c.execute("select count(*) from supabase_migrations.schema_migrations").fetchone()[0]:
             c.execute("drop schema supabase_migrations cascade")  # criado vazio pela ferramenta do Supabase; o backup traz o verdadeiro
+        # Um projeto Supabase novo dá acesso total a anon e authenticated em toda tabela criada. Sem retirar isso antes,
+        # as tabelas restauradas ficariam MAIS abertas que as originais. No fim, o backup devolve o padrão que a origem tinha.
+        for tipo in ("tables", "sequences", "functions"):
+            c.execute(f"alter default privileges in schema public revoke all on {tipo} from anon, authenticated, service_role")
     # O esquema public já existe no destino, e as permissões padrão do supabase_admin não são nossas para refazer.
     lista = rodar(d, ["pg_restore", "-l", str(pasta / "banco.dump")], "Backup do banco ilegível.").splitlines()
     fica = [x for x in lista if not re.search(r" SCHEMA - public | COMMENT - SCHEMA public | DEFAULT ACL .* supabase_admin$", x)]

@@ -23,7 +23,7 @@ jobs:
         ports: ["5544:5432"]
         options: --health-cmd "pg_isready" --health-interval 5s --health-retries 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with: { fetch-depth: 0, persist-credentials: false }
       - uses: ./.github/actions/backup
       - run: python -m pip install -q "moto[server]==5.2.7" boto3
@@ -33,7 +33,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with: { fetch-depth: 0, persist-credentials: false }
       - uses: ./.github/actions/backup
       - run: python -m pip install -q "moto[server]==5.2.7" boto3
@@ -43,7 +43,7 @@ jobs:
     if: contains(github.event.head_commit.message, '[testar-aviso]')
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with: { persist-credentials: false }
       - name: Falha proposital
         id: x

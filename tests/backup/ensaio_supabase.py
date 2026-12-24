@@ -31,7 +31,7 @@ for k, m in E.items():
     s, t = http("POST", A["API_URL"] + "/auth/v1/admin/users", A["SERVICE_ROLE_KEY"], {"id": f"00000000-0000-4000-8000-00000000000{k}", "email": m, "password": senhas[k], "email_confirm": True})
     if s >= 300: print("ERRO criar usuário", s, t[:300]); sys.exit(1)
 arquivo(A["DB_URL"], REPO / "tests/backup/dados_ficticios.sql")
-ARQ = {"recibo água.pdf": b"%PDF ficticio " * 900, "sub/foto.png": os.urandom(5000)}
+ARQ = {"recibo agua (1).pdf": b"%PDF ficticio " * 900, "sub/foto.png": os.urandom(5000)}
 for n, b in ARQ.items():
     s, t = http("POST", f"{A['API_URL']}/storage/v1/object/comprovantes-teste/{urllib.parse.quote(n)}", A["SERVICE_ROLE_KEY"], b, tipo="application/octet-stream")
     if s >= 300: ok(f"envio do arquivo fictício {n!r}", False, t)

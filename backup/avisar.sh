@@ -4,5 +4,5 @@
 set -euo pipefail
 titulo=$1; link=$2
 corpo="A rotina não terminou bem. Os backups anteriores continuam guardados. Detalhes das etapas: $link"
-n=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "\"$titulo\" in:title" --json number,title --jq "[.[] | select(.title == \"$titulo\")][0].number // empty")
+n=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --limit 200 --json number,title --jq "[.[] | select(.title == \"$titulo\")][0].number // empty")
 if [ -n "$n" ]; then gh issue comment "$n" -R "$GITHUB_REPOSITORY" --body "$corpo"; else gh issue create -R "$GITHUB_REPOSITORY" --title "$titulo" --body "$corpo"; fi

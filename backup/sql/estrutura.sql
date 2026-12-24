@@ -15,6 +15,12 @@ select tipo, count(*), pg_catalog.md5(string_agg(x, '|' order by x collate "C"))
     where c.relnamespace = 'public'::regnamespace and c.relkind = 'r' and r.rolname in ('anon', 'authenticated', 'service_role')
   union all select 'permissoes de funcoes', f.oid::regprocedure::text || ' ' || r.rolname || pg_catalog.has_function_privilege(r.rolname, f.oid, 'execute')::text
     from pg_catalog.pg_proc f, pg_catalog.pg_roles r where f.pronamespace = 'public'::regnamespace and r.rolname in ('anon', 'authenticated', 'service_role')
+  union all select 'permissoes padrao', d.defaclobjtype::text || ' ' || a.grantee::regrole::text || ' ' || a.privilege_type from pg_catalog.pg_default_acl d, pg_catalog.aclexplode(d.defaclacl) a
+    where d.defaclnamespace = 'public'::regnamespace and d.defaclrole = 'postgres'::regrole
+  union all select 'acesso ao esquema', r.rolname || pg_catalog.has_schema_privilege(r.rolname, 'public', 'usage')::text || pg_catalog.has_schema_privilege(r.rolname, 'public', 'create')::text
+    from pg_catalog.pg_roles r where r.rolname in ('anon', 'authenticated', 'service_role')
+  union all select 'permissoes de sequencias', c.relname || ' ' || r.rolname || pg_catalog.has_sequence_privilege(r.rolname, c.oid, 'usage')::text || pg_catalog.has_sequence_privilege(r.rolname, c.oid, 'update')::text
+    from pg_catalog.pg_class c, pg_catalog.pg_roles r where c.relnamespace = 'public'::regnamespace and c.relkind = 'S' and r.rolname in ('anon', 'authenticated', 'service_role')
   union all select 'tipos', t.typname || ' ' || string_agg(e.enumlabel, ',' order by e.enumsortorder) from pg_catalog.pg_type t join pg_catalog.pg_enum e on e.enumtypid = t.oid
     where t.typnamespace = 'public'::regnamespace group by t.typname
   union all select 'sequencias', sequencename || ' ' || coalesce(last_value::text, '-') from pg_catalog.pg_sequences where schemaname = 'public'

@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 15
     environment: backup-${{ vars.BACKUP_AMBIENTE || 'testes' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - name: Ferramentas
