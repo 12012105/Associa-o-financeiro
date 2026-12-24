@@ -1,0 +1,64 @@
+# Relatório da ordem de serviço: backup e restauração
+
+24/12/2026. Branch `etapa2-telas`. **Construído e testado com dados fictícios. Não ativo.** `main`, produção e banco principal não foram alterados. Nenhum dado real foi usado.
+
+## 1. O que foi implementado
+Backup criptografado do banco, usuários, arquivos e código, com cópia no Cloudflare R2 e no Google Drive; restauração automática de conferência em toda execução; retenção; vigia; aviso de falha; simulado de restauração. Descrição em `BACKUP-E-RECUPERACAO.md`.
+
+## 2. Arquivos
+- `backup/estancia_backup.py`, `backup/sql/{estrutura,conferencias}.sql`, `backup/banco_descartavel.sh`, `backup/avisar.sh`, `backup/ferramentas/gerador-de-chaves.html`
+- `tests/backup/` (dados fictícios e testes), `docs/backup/`
+- Modificado: `.gitignore`. Nenhum arquivo do sistema mudou.
+
+## 3. Rotinas
+`backup-diario`, `backup-semanal`, `backup-mensal`, `backup-executar` (comum às três), `backup-vigia`, `backup-simulado` (restauração manual) e `backup-ensaio` (testes a cada mudança).
+
+## 4. Secrets a cadastrar pelo responsável
+Lista e passo a passo na seção 3 do guia. Nenhum foi cadastrado.
+
+## 5. Serviços que exigem autorização
+Cloudflare R2 (conta e, possivelmente, cartão), Google Cloud com a conta sistema.estanciadalagoa@gmail.com, GitHub (variáveis, secrets e ida para a `main`).
+
+## 6. Custos
+Previsto US$ 0 no volume atual. Limites na seção 7 do guia.
+
+## 7. Resultado dos testes
+| Pedido | Resultado |
+|---|---|
+| Backup manual, com restauração conferida | Aprovado, em Supabase real isolado |
+| Hashes | Conferidos após reler as duas cópias |
+| Falha de conexão e falha de envio | Detectadas; nada é apagado |
+| Aviso de falha | Testado no GitHub: abre, não repete, encerra |
+| Retenção | Apaga só o vencido; mantém o mínimo; suspende em falha |
+| Arquivo corrompido, chave errada, destino proibido | Recusados |
+| Auditoria antiga adulterada | Detectada |
+| Registro público | Sem dados pessoais nem segredos |
+
+Total: **37 de 37** (PostgreSQL 16 local e 17 no GitHub) e **10 de 10** no ciclo com Supabase. O R2 foi imitado por um servidor compatível e o Drive, por uma pasta.
+
+## 8. Resultado da restauração
+Em Supabase novo, a partir da cópia "Drive" e com a chave de emergência: registros, estrutura, permissões, saldos e auditoria idênticos; login com a mesma senha para administrador, tesoureiro e proprietário; anônimo não lê nada; proprietário vê só o que é dele; arquivos iguais; o sistema continua registrando auditoria sem repetir número.
+
+**Problema encontrado e corrigido:** um projeto Supabase novo dá acesso amplo a toda tabela criada. Sem tratamento, o banco restaurado ficaria mais aberto que o original. A restauração agora retira esse padrão antes, e a conferência compara as permissões.
+
+## 9. Critérios de aprovação
+- [ ] Backup automático funcionando: depende da `main`
+- [ ] Cópia no Google Drive real: depende das credenciais
+- [ ] Cópia no R2 real: depende das credenciais
+- [x] Criptografia
+- [x] Hashes conferidos
+- [x] Retenção
+- [x] Relatórios
+- [x] Avisos de falha
+- [x] Restauração em ambiente isolado
+- [x] Banco restaurado com integridade
+- [x] Autenticação e arquivos verificados (dados fictícios)
+- [x] Documentação
+
+**A ordem de serviço ainda não está concluída.** Outras pendências: uso das telas do sistema ligadas ao banco restaurado (testado só pela API) e tempo de recuperação com o banco oficial.
+
+## 10. Para ativar
+1. Chaves, R2, Drive e GitHub (seção 3 do guia), com `BACKUP_AMBIENTE=testes`.
+2. Com autorização, levar para a `main`, ligar `BACKUP_ATIVO=sim` e rodar um backup do banco de testes.
+3. Fazer o simulado com essa cópia.
+4. Com nova autorização, cadastrar o ambiente `backup-producao`, trocar para `producao`, rodar e fazer o simulado.
