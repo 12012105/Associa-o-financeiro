@@ -17,3 +17,8 @@ next-env.d.ts
 
 # sistema
 .DS_Store
+
+# backup
+__pycache__
+*.age
+*.dump

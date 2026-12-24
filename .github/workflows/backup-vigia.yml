@@ -1,0 +1,53 @@
+name: Vigia dos backups
+# Não depende das outras rotinas: confere nos dois destinos se existe um backup aprovado e recente.
+on:
+  schedule:
+    - cron: "23 15 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+  actions: write
+concurrency:
+  group: backup-vigia
+jobs:
+  vigiar:
+    if: vars.BACKUP_ATIVO == 'sim'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: backup-${{ vars.BACKUP_AMBIENTE || 'testes' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Ferramentas
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq rclone >/dev/null
+          python3 -m venv "$RUNNER_TEMP/py" && "$RUNNER_TEMP/py/bin/pip" install -q "psycopg[binary]==3.3.11"
+      - name: Procurar backup recente nos dois destinos
+        env:
+          BACKUP_DESTINOS: "r2=r2:${{ secrets.R2_BUCKET }};drive=drive:"
+          RCLONE_CONFIG: /dev/null
+          RCLONE_CONFIG_R2_TYPE: s3
+          RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+          RCLONE_CONFIG_R2_NO_CHECK_BUCKET: "true"
+          RCLONE_CONFIG_R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          RCLONE_CONFIG_DRIVE_TYPE: drive
+          RCLONE_CONFIG_DRIVE_SCOPE: drive.file
+          RCLONE_CONFIG_DRIVE_CLIENT_ID: ${{ secrets.DRIVE_CLIENT_ID }}
+          RCLONE_CONFIG_DRIVE_CLIENT_SECRET: ${{ secrets.DRIVE_CLIENT_SECRET }}
+          RCLONE_CONFIG_DRIVE_TOKEN: '{"access_token":"vencido","token_type":"Bearer","refresh_token":"${{ secrets.DRIVE_REFRESH_TOKEN }}","expiry":"2020-01-01T00:00:00Z"}'
+        run: |
+          "$RUNNER_TEMP/py/bin/python" backup/estancia_backup.py vigiar --ambiente "${{ vars.BACKUP_AMBIENTE || 'testes' }}" --horas 30
+      - name: Manter as rotinas ligadas
+        # O GitHub desliga agendamentos de repositório público parado há 60 dias.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: for w in diario semanal mensal vigia; do gh workflow enable "backup-$w.yml" -R "$GITHUB_REPOSITORY" || true; done
+      - name: Avisar a falha
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash backup/avisar.sh "Sem backup recente" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

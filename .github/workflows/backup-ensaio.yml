@@ -1,0 +1,61 @@
+name: Ensaio do backup (dados fictícios)
+# Prova o ciclo completo com Supabase de verdade, em máquinas descartáveis. Não usa nenhum segredo nem banco da associação.
+on:
+  push:
+    branches: [etapa2-telas]
+    paths: ["backup/**", "tests/backup/**", ".github/workflows/backup-*.yml", ".github/actions/backup/**"]
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: backup-ensaio
+  cancel-in-progress: true
+jobs:
+  falhas:
+    name: Falhas, retenção e segurança
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      pg:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5544:5432"]
+        options: --health-cmd "pg_isready" --health-interval 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: ./.github/actions/backup
+      - run: python -m pip install -q "moto[server]==5.2.7" boto3
+      - run: bash tests/backup/rodar_e_anotar.sh "Falhas, retenção e segurança" python tests/backup/testar.py
+  ciclo:
+    name: Backup e restauração em Supabase isolado
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: ./.github/actions/backup
+      - run: python -m pip install -q "moto[server]==5.2.7" boto3
+      - run: bash tests/backup/rodar_e_anotar.sh "Ciclo completo" python tests/backup/ensaio_supabase.py
+  alerta:
+    name: Aviso de falha
+    if: contains(github.event.head_commit.message, '[testar-aviso]')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: Falha proposital
+        id: x
+        continue-on-error: true
+        run: exit 1
+      - name: Abrir o aviso, repetir e encerrar
+        if: steps.x.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in 1 2; do bash backup/avisar.sh "TESTE do aviso de backup (pode ignorar)" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; sleep 5; done
+          n=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --json number,title --jq '[.[] | select(.title | startswith("TESTE do aviso"))]')
+          echo "$n" | python3 -c 'import json,sys; n=json.load(sys.stdin); assert len(n) == 1, "deveria haver um só aviso"; print(n[0]["number"])' > n
+          gh issue close "$(cat n)" -R "$GITHUB_REPOSITORY" --comment "Teste concluído."
+          echo "::notice title=Aviso de falha::Aviso aberto, repetição virou comentário e aviso encerrado."

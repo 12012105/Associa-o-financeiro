@@ -1,0 +1,19 @@
+name: Preparar o backup
+description: Instala as ferramentas e sobe um banco Supabase descartável. Não recebe segredos.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        set -euo pipefail
+        sudo install -d /usr/share/postgresql-common/pgdg
+        sudo curl -fsS -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+        echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(. /etc/os-release && echo "$VERSION_CODENAME")-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq postgresql-client-17 age rclone >/dev/null
+        echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
+        python3 -m venv "$RUNNER_TEMP/py"
+        "$RUNNER_TEMP/py/bin/pip" install -q "psycopg[binary]==3.3.11"
+        echo "$RUNNER_TEMP/py/bin" >> "$GITHUB_PATH"
+    - shell: bash
+      run: bash backup/banco_descartavel.sh "$RUNNER_TEMP/verifica" 55322 bd >> "$GITHUB_ENV"

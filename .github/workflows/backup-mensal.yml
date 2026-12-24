@@ -1,0 +1,19 @@
+name: Backup mensal
+# Só funciona depois de: 1) estar na main; 2) existir a variável BACKUP_ATIVO=sim. Horário em UTC.
+on:
+  schedule:
+    - cron: "47 8 1 * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: backup
+  cancel-in-progress: false
+jobs:
+  backup:
+    if: vars.BACKUP_ATIVO == 'sim'
+    uses: ./.github/workflows/backup-executar.yml
+    with:
+      tipo: mensal
+    secrets: inherit

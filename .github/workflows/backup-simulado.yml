@@ -1,0 +1,54 @@
+name: Simulado de restauração
+# Só manual. Restaura num Supabase isolado, dentro da própria execução, que some no final. Nunca toca no banco principal.
+on:
+  workflow_dispatch:
+    inputs:
+      id:
+        description: Identificador do backup (ou "ultimo")
+        default: ultimo
+      de:
+        description: De qual cópia
+        type: choice
+        options: [r2, drive]
+permissions:
+  contents: read
+concurrency:
+  group: backup
+  cancel-in-progress: false
+jobs:
+  restaurar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment: backup-restauracao
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/backup
+      - name: Supabase isolado
+        run: |
+          bash backup/banco_descartavel.sh "$RUNNER_TEMP/isolado" 56322 completo > "$RUNNER_TEMP/isolado.env"
+          { sed -n 's/^DB_URL=\(.*\)$/RESTAURA_DB_URL=\1?sslmode=disable/p; s/^API_URL=/RESTAURA_SUPABASE_URL=/p; s/^SERVICE_ROLE_KEY=/RESTAURA_SUPABASE_SERVICE_KEY=/p' "$RUNNER_TEMP/isolado.env"; } >> "$GITHUB_ENV"
+      - name: Restaurar e conferir
+        env:
+          AGE_RECIPIENTS: ${{ vars.AGE_RECIPIENTS }}
+          CHAVE: ${{ secrets.AGE_CHAVE_PRIVADA }}
+          ID: ${{ inputs.id }}
+          DE: ${{ inputs.de }}
+          BACKUP_DESTINOS: "r2=r2:${{ secrets.R2_BUCKET }};drive=drive:"
+          RCLONE_CONFIG: /dev/null
+          RCLONE_CONFIG_R2_TYPE: s3
+          RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+          RCLONE_CONFIG_R2_NO_CHECK_BUCKET: "true"
+          RCLONE_CONFIG_R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          RCLONE_CONFIG_DRIVE_TYPE: drive
+          RCLONE_CONFIG_DRIVE_SCOPE: drive.file
+          RCLONE_CONFIG_DRIVE_CLIENT_ID: ${{ secrets.DRIVE_CLIENT_ID }}
+          RCLONE_CONFIG_DRIVE_CLIENT_SECRET: ${{ secrets.DRIVE_CLIENT_SECRET }}
+          RCLONE_CONFIG_DRIVE_TOKEN: '{"access_token":"vencido","token_type":"Bearer","refresh_token":"${{ secrets.DRIVE_REFRESH_TOKEN }}","expiry":"2020-01-01T00:00:00Z"}'
+        run: |
+          umask 077; printf '%s\n' "$CHAVE" > "$RUNNER_TEMP/chave.txt"; unset CHAVE
+          trap 'shred -u "$RUNNER_TEMP/chave.txt"' EXIT
+          python backup/estancia_backup.py restaurar --id "$ID" --de "$DE" --ambiente "${{ vars.BACKUP_AMBIENTE || 'testes' }}" --chave "$RUNNER_TEMP/chave.txt" --confirmo BANCO-ISOLADO
