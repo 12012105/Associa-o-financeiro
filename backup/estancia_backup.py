@@ -358,8 +358,8 @@ def destinos() -> dict[str, str]:
         nome, _, remoto = p.strip().partition("=")
         if nome and remoto:
             out[nome] = remoto.rstrip("/") + ("" if remoto.endswith(":") else "/") + RAIZ
-    if len(out) < 2:
-        raise Falha("São necessários dois destinos independentes.")
+    if not out or (len(out) < 2 and os.environ.get("BACKUP_DESTINO_UNICO") != "sim"):
+        raise Falha("São necessários dois destinos independentes (ou BACKUP_DESTINO_UNICO=sim, assumindo o risco).")
     return out
 
 
@@ -417,7 +417,7 @@ def aplicar_retencao(d: Diario, raizes: dict[str, str], ambiente: str, tipo: str
     bons = [set(m["id"] for m in ms if aprovado(m)) for ms in por_destino.values()]
     nos_dois = set.intersection(*bons)
     if id_atual not in nos_dois:
-        raise Falha("Retenção cancelada: o backup atual não está confirmado nos dois destinos.")
+        raise Falha("Retenção cancelada: o backup atual não está confirmado em todos os destinos.")
     ordem = [m["id"] for m in next(iter(por_destino.values())) if m["id"] in nos_dois]
     protegidos = set(ordem[-MINIMO_GUARDADO[tipo]:]) | {id_atual}
     limite = agora() - dt.timedelta(days=RETENCAO_DIAS[tipo])
@@ -555,6 +555,8 @@ def executar(a) -> int:
                     rodar(d, [*RCLONE, "copyto", str(mf), f"{raiz}/01_PRODUCAO/ULTIMO_manifesto.json"], "Falha ao atualizar a última cópia.")
                 except Falha as x:
                     falhas.append(f"{nome}: {x}")
+        if len(raizes) == 1:
+            d.passo("Segunda cópia independente", "NÃO CONFIGURADA")
         if falhas:
             d.passo("Retenção", "NÃO APLICADA")
         elif alerta_auditoria:

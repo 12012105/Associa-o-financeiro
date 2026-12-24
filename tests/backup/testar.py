@@ -83,6 +83,8 @@ try:
     r = rest("--chave", str(k2), "--de", "drive"); ok("arquivo corrompido é detectado", r.returncode == 1 and "SHA-256 não confere" in r.stdout); alvo.write_bytes(bom)
     r = rest("--chave", str(k2), "--de", "drive"); ok("restauração pelo Drive, chave de emergência", r.returncode == 0, r.stdout)
 
+    r = bk(BACKUP_DESTINOS="drive=drive:"); ok("um destino só: recusa sem autorização explícita", r.returncode == 1 and "dois destinos" in r.stdout)
+    guarda = DRIVE; r = bk(BACKUP_DESTINOS="drive=drive:", BACKUP_DESTINO_UNICO="sim", RCLONE_CONFIG_DRIVE_REMOTE=str(W / "so_drive")); ok("um destino só, autorizado: funciona e deixa registrado", r.returncode == 0 and "[NÃO CONFIGURADA] Segunda cópia" in r.stdout, r.stdout)
     n0 = conjuntos()
     r = bk(BACKUP_DB_URL="postgresql://postgres:senhaSecreta99@127.0.0.1:1/x"); ok("falha de conexão: avisa, nada novo é enviado", r.returncode == 1 and "conectar ao banco de origem" in r.stdout and conjuntos() == n0)
     r = bk(RCLONE_CONFIG_DRIVE_REMOTE="/proc/nao-pode"); a, b = conjuntos(); ok("falha no Drive: R2 recebe, resultado é falha, retenção não roda", r.returncode == 1 and len(a) == 2 and len(b) == 1 and "NÃO APLICADA" in r.stdout, r.stdout)

@@ -9,7 +9,7 @@ on:
       de:
         description: De qual cópia
         type: choice
-        options: [r2, drive]
+        options: [drive, r2]
 permissions:
   contents: read
 concurrency:
@@ -35,7 +35,8 @@ jobs:
           CHAVE: ${{ secrets.AGE_CHAVE_PRIVADA }}
           ID: ${{ inputs.id }}
           DE: ${{ inputs.de }}
-          BACKUP_DESTINOS: "r2=r2:${{ secrets.R2_BUCKET }};drive=drive:"
+          BACKUP_DESTINOS: "${{ secrets.R2_BUCKET && format('r2=r2:{0};', secrets.R2_BUCKET) || '' }}drive=drive:"
+          BACKUP_DESTINO_UNICO: ${{ vars.BACKUP_DESTINO_UNICO }}
           RCLONE_CONFIG: /dev/null
           RCLONE_CONFIG_R2_TYPE: s3
           RCLONE_CONFIG_R2_PROVIDER: Cloudflare

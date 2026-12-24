@@ -25,7 +25,8 @@ jobs:
           AGE_RECIPIENTS: ${{ vars.AGE_RECIPIENTS }}
           BACKUP_SUPABASE_URL: ${{ secrets.BACKUP_SUPABASE_URL }}
           BACKUP_SUPABASE_SERVICE_KEY: ${{ secrets.BACKUP_SUPABASE_SERVICE_KEY }}
-          BACKUP_DESTINOS: "r2=r2:${{ secrets.R2_BUCKET }};drive=drive:"
+          BACKUP_DESTINOS: "${{ secrets.R2_BUCKET && format('r2=r2:{0};', secrets.R2_BUCKET) || '' }}drive=drive:"
+          BACKUP_DESTINO_UNICO: ${{ vars.BACKUP_DESTINO_UNICO }}
           RCLONE_CONFIG: /dev/null
           RCLONE_CONFIG_R2_TYPE: s3
           RCLONE_CONFIG_R2_PROVIDER: Cloudflare

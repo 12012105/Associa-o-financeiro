@@ -103,8 +103,9 @@ No Supabase: **Connect › Session pooler** (porta 5432), acrescentando `?sslmod
 | `BACKUP_ATIVO` | `sim` liga as rotinas. Sem ela, nada roda |
 | `BACKUP_AMBIENTE` | `testes` no começo; depois `producao` |
 | `AGE_RECIPIENTS` | As duas chaves públicas, separadas por espaço |
+| `BACKUP_DESTINO_UNICO` | `sim` permite rodar só com o Google Drive, enquanto o R2 não existe |
 
-**Secrets**, em cada ambiente (`backup-testes` e `backup-producao`)
+**Secrets.** Os do R2 e do Drive podem ser do repositório. `BACKUP_DB_URL` fica em cada ambiente (`backup-testes` e `backup-producao`), para os bancos nunca se misturarem
 | Nome | O que é |
 |---|---|
 | `BACKUP_DB_URL` | Endereço da seção 3.4, do banco daquele ambiente |
@@ -112,7 +113,7 @@ No Supabase: **Connect › Session pooler** (porta 5432), acrescentando `?sslmod
 | `DRIVE_CLIENT_ID`, `DRIVE_CLIENT_SECRET`, `DRIVE_REFRESH_TOKEN` | Seção 3.3 |
 | `BACKUP_SUPABASE_URL`, `BACKUP_SUPABASE_SERVICE_KEY` | Só quando houver arquivos no Storage |
 
-O ambiente `backup-restauracao` recebe os de R2 e Drive e, **só durante um simulado**, `AGE_CHAVE_PRIVADA`. Exija aprovação manual nesse ambiente e apague a chave no fim.
+O ambiente `backup-restauracao` recebe, **só durante um simulado**, `AGE_CHAVE_PRIVADA`. Exija aprovação manual nesse ambiente e apague a chave no fim.
 
 ## 4. Uso no dia a dia
 - **Backup manual:** GitHub › Actions › *Backup diário* › **Run workflow**. Faça depois de cada fechamento.
@@ -169,6 +170,6 @@ Acima de 10 GB, o R2 cobra cerca de US$ 0,02 por GB ao mês. **A Cloudflare pode
 - O GitHub desliga agendamentos de repositório público parado há 60 dias. A vigia tenta mantê-los ligados; confira uma vez por mês.
 - Se o GitHub inteiro parar, não há backup nem aviso.
 - Durante alguns minutos, os dados passam por uma máquina temporária do GitHub.
-- O Drive não tem trava contra exclusão. O R2 tem.
+- O Drive não tem trava contra exclusão. O R2 tem. **Só com o Drive, a associação fica com uma única cópia:** quem entrar na conta apaga tudo. Nesse caso, copie todo mês a pasta de um backup para um pendrive.
 - Configurações do painel do Supabase e da Vercel não vão no backup: estão descritas aqui.
 - Mudar o nome ou o tipo de uma coluna da auditoria dispara o alerta de adulteração uma vez.

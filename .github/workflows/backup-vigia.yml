@@ -26,7 +26,8 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/py" && "$RUNNER_TEMP/py/bin/pip" install -q "psycopg[binary]==3.3.11"
       - name: Procurar backup recente nos dois destinos
         env:
-          BACKUP_DESTINOS: "r2=r2:${{ secrets.R2_BUCKET }};drive=drive:"
+          BACKUP_DESTINOS: "${{ secrets.R2_BUCKET && format('r2=r2:{0};', secrets.R2_BUCKET) || '' }}drive=drive:"
+          BACKUP_DESTINO_UNICO: ${{ vars.BACKUP_DESTINO_UNICO }}
           RCLONE_CONFIG: /dev/null
           RCLONE_CONFIG_R2_TYPE: s3
           RCLONE_CONFIG_R2_PROVIDER: Cloudflare
