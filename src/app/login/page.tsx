@@ -26,6 +26,9 @@ export default async function PaginaLogin({
             Sou proprietário e ainda não tenho acesso
           </Link>
         </p>
+        <p className="mute" style={{ textAlign: "center", marginTop: 12, fontSize: 13 }}>
+          <Link href="/privacidade" style={{ color: "inherit" }}>Política de privacidade</Link>
+        </p>
       </div>
     </main>
   );

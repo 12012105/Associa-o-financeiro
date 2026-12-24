@@ -27,6 +27,9 @@ export default function Cadastro() {
             <Link href="/login" className="btn">Voltar ao login</Link>
           </>
         )}
+        <p className="mute" style={{ textAlign: "center", marginTop: 12, fontSize: 13 }}>
+          <Link href="/privacidade" style={{ color: "inherit" }}>Política de privacidade</Link>
+        </p>
       </div>
     </main>
   );

@@ -62,3 +62,6 @@ Em Supabase novo, a partir da cópia "Drive" e com a chave de emergência: regis
 2. Com autorização, levar para a `main`, ligar `BACKUP_ATIVO=sim` e rodar um backup do banco de testes.
 3. Fazer o simulado com essa cópia.
 4. Com nova autorização, cadastrar o ambiente `backup-producao`, trocar para `producao`, rodar e fazer o simulado.
+
+## Página de privacidade (24/12/2026)
+Para publicar o aplicativo que envia a cópia ao Google Drive, o Google pede uma página inicial e uma política de privacidade públicas. Criada `/privacidade`, aberta sem login, com link no login e no cadastro. Teste: `tests/paginas_publicas.py` (7 de 7, Supabase simulado). O texto ainda deve ser revisado pela associação. Fora da `main` e da produção até autorização.
