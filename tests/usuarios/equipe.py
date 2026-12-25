@@ -4,7 +4,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from playwright.sync_api import sync_playwright
 U = "00000000-0000-4000-8000-000000000001"; N = "00000000-0000-4000-8000-000000000002"; TK = "f" * 56
 P = lambda i, e, n, r, a: {"id": i, "email": e, "full_name": n, "role": r, "active": a, "created_at": "2026-01-01T00:00:00Z"}
-base = [P(U, "adm@exemplo.invalid", None, "admin", True), P("t1", "tes@exemplo.invalid", "Tesoureiro Antigo", "treasurer", True), P("l1", "lei@exemplo.invalid", "Leitor Parado", "leitor", False), P("d1", "dono@exemplo.invalid", None, "associado", False)]
+base = [P(U, "adm@exemplo.invalid", None, "admin", True), P("t1", "tes@exemplo.invalid", "Tesoureiro Antigo", "treasurer", True), P("l1", "lei@exemplo.invalid", "Leitor Parado", "leitor", False), P("d1", "dono@exemplo.invalid", None, "associado", False), P("d2", "ele@exemplo.invalid", None, "associado", True), P("d3", "rapido-1@x.invalid", "R", "associado", True)]
+DONOS = [{"profile_id": "d2", "full_name": "Dono Aprovado", "portal_status": "liberado", "lot_owners": [{"valid_to": None, "lots": {"code": "18X"}}, {"valid_to": "2025-01-01", "lots": {"code": "99Z"}}]}, {"profile_id": "d3", "full_name": "Dona do Cartão", "portal_status": "liberado", "lot_owners": []}]
+PEDIDOS = [{"id": "p1", "user_id": "d1", "full_name": "Dono Pendente", "lot_code_informed": "8X", "status": "pendente"}]
 papel = ["admin"]; modo = {}; ped = []
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -12,6 +14,8 @@ class H(BaseHTTPRequestHandler):
         b = json.dumps(o).encode(); self.send_response(c); self.send_header("content-type", "application/json"); self.send_header("content-length", str(len(b))); self.end_headers(); self.wfile.write(b)
     def do_GET(self):
         if "/auth/v1/user" in self.path: return self.r({"id": U, "aud": "authenticated", "role": "authenticated", "email": "adm@exemplo.invalid", "app_metadata": {}, "user_metadata": {}, "created_at": "2026-01-01T00:00:00Z"})
+        if "/owners" in self.path: return self.r(DONOS)
+        if "/access_requests" in self.path: return self.r(PEDIDOS)
         eu = {**base[0], "role": papel[0]}
         self.r(((eu if "vnd.pgrst.object" in (self.headers.get("accept") or "") else [eu]) if "id=eq." in self.path else base) if "/profiles" in self.path else [])
     def do_DELETE(self): self.corpo(); self.r({})
@@ -19,6 +23,7 @@ class H(BaseHTTPRequestHandler):
         o = json.loads(self.rfile.read(int(self.headers.get("content-length") or 0)) or b"{}"); ped.append((self.command, self.path, o, self.headers.get("authorization", ""))); return o
     def do_POST(self):
         o = self.corpo(); p = self.path
+        if "emails_confirmados" in p: return self.r([{"solicitacao": "p1", "confirmado": bool(modo.get("conf"))}])
         if "/admin/users" in p: return self.r({"code": "email_exists", "error_code": "email_exists", "msg": "x"}, 422) if modo.get("existe") else self.r({"id": N, "email": o["email"], "aud": "authenticated", "app_metadata": {}, "user_metadata": {}, "created_at": "2026-01-01T00:00:00Z"})
         if "/admin/generate_link" in p: return self.r({"code": "x", "msg": "x"}, 500) if modo.get("link") else self.r({"id": N, "email": o["email"], "action_link": "http://x", "email_otp": "1", "hashed_token": TK, "redirect_to": "", "verification_type": "recovery"})
         if "alterar_perfil" in p and modo.get("perfil"): return self.r({"code": "P0001", "message": "falhou"}, 400)
@@ -63,6 +68,13 @@ try:
             t.get_by_label("Justificativa para inativar").fill("troca de tesoureiro"); t.get_by_role("button", name="Inativar usuário").click(); ve("Usuário atualizado.")
             ok("inativar: mantém a função e desativa", tem("alterar_perfil")[0][2] == {"p_user": "t1", "p_role": "treasurer", "p_active": False, "p_justificativa": "troca de tesoureiro"})
             ped.clear(); g.goto(W + "/usuarios"); l.get_by_text("Reativar", exact=True).click(); l.get_by_label("Justificativa para reativar").fill("voltou"); l.get_by_role("button", name="Reativar usuário").click(); ve("Usuário atualizado."); ok("reativar", tem("alterar_perfil")[0][2]["p_active"] is True)
+            ped.clear(); g.goto(W + "/usuarios"); g.get_by_text("Logins de proprietários (3)").click(); x = lambda n: g.get_by_role("region", name=n)
+            ok("proprietário aprovado: nome, terreno atual e situação", (lambda t: "Terreno 18X · ele@exemplo.invalid" in t and "99Z" not in t and "Acesso ao portal: liberado" in t)(x("Dono Aprovado").inner_text()))
+            ok("pedido novo: nome e o que falta", (lambda t: "8X (informado)" in t and "Falta a pessoa confirmar o e-mail" in t)(x("Dono Pendente").inner_text()))
+            ok("acesso rápido não mostra o e-mail interno", "entra com lote e PIN" in x("Dona do Cartão").inner_text() and "rapido-" not in x("Dona do Cartão").inner_text()); g.screenshot(path="/tmp/eq2.png", full_page=True)
+            q = x("Dono Aprovado"); q.get_by_text("Dar função na equipe").click(); q.get_by_label("Justificativa para dar função").fill("eleito"); q.get_by_role("button", name="Salvar função").click(); g.wait_for_timeout(400); ok("função em branco não salva", not tem("alterar_perfil"))
+            q.get_by_label("Função", exact=True).select_option("treasurer"); q.get_by_role("button", name="Salvar função").click(); ve("Usuário atualizado."); ok("com função escolhida, salva", tem("alterar_perfil")[0][2] == {"p_user": "d2", "p_role": "treasurer", "p_active": True, "p_justificativa": "eleito"})
+            modo["conf"] = 1; g.goto(W + "/usuarios"); g.get_by_text("Logins de proprietários (3)").click(); ok("e-mail confirmado: pede a aprovação", "Aguarda a sua aprovação" in x("Dono Pendente").inner_text()); modo.clear()
             papel[0] = "treasurer"; g.goto(W + "/usuarios"); ok("tesoureiro não abre a tela", "/usuarios" not in g.url)
             log.flush(); s = open("/tmp/eq.log").read(); ok("nada pessoal no log", TK not in s and "exemplo.invalid" not in s.lower())
         b.close()

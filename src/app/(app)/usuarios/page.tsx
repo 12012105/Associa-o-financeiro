@@ -1,6 +1,8 @@
+import Link from "next/link";
 import { exigirPapel, type Perfil } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { ROTULO_PAPEL } from "@/lib/papeis";
+import { rotulo } from "@/lib/formato";
 import { Aviso, Cabecalho, Pill, Tabela } from "@/components/ui";
 import { Form, Retorno } from "@/components/ui";
 import { PAPEIS } from "@/lib/papeis";
@@ -8,6 +10,8 @@ import { alterarUsuario } from "./actions";
 import { LinkSenha, NovoUsuario } from "./Equipe";
 
 type LinhaUsuario = Perfil & { created_at: string };
+type Dono = { profile_id: string; full_name: string; portal_status: string; lot_owners: { valid_to: string | null; lots: { code: string } | null }[] };
+type Pedido = { id: string; user_id: string; full_name: string; lot_code_informed: string | null; status: string };
 
 export default async function Usuarios({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
   const { ok, erro } = await searchParams;
@@ -22,9 +26,36 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
   const usuarios = (data ?? []) as unknown as LinhaUsuario[];
   const equipe = usuarios.filter((u) => u.role !== "associado").sort((a, b) => Number(b.active) - Number(a.active));
   const outros = usuarios.filter((u) => u.role === "associado");
+  // Quem é cada login do portal: pelo cadastro vinculado ou, antes da aprovação, pelo que a pessoa informou no pedido.
+  const [d, s, c] = outros.length
+    ? await Promise.all([
+        supabase.from("owners").select("profile_id, full_name, portal_status, lot_owners(valid_to, lots(code))").not("profile_id", "is", null),
+        supabase.from("access_requests").select("id, user_id, full_name, lot_code_informed, status").order("created_at", { ascending: false }).limit(500),
+        supabase.rpc("emails_confirmados_solicitacoes"),
+      ])
+    : [];
+  const donos = new Map(((d?.data ?? []) as unknown as Dono[]).map((x) => [x.profile_id, x]));
+  const pedidos = (s?.data ?? []) as unknown as Pedido[];
+  const confirmados = new Set(((c?.data ?? []) as { solicitacao: string; confirmado: boolean }[]).filter((x) => x.confirmado).map((x) => x.solicitacao));
+  const pessoa = (u: LinhaUsuario) => {
+    const dono = donos.get(u.id);
+    const pedido = pedidos.find((x) => x.user_id === u.id);
+    const login = u.email.startsWith("rapido-") ? "entra com lote e PIN" : u.email;
+    if (dono) {
+      return {
+        nome: dono.full_name, login, situacao: `Acesso ao portal: ${rotulo(dono.portal_status).toLowerCase()}`,
+        terreno: dono.lot_owners.filter((l) => !l.valid_to).map((l) => l.lots?.code).filter(Boolean).join(", "),
+      };
+    }
+    const situacao = pedido?.status === "pendente"
+      ? (c?.error ? "Pedido aguardando aprovação" : confirmados.has(pedido.id) ? "Aguarda a sua aprovação em Solicitações" : "Falta a pessoa confirmar o e-mail")
+      : pedido?.status === "rejeitada" ? "Pedido rejeitado" : "Sem ligação com um proprietário";
+    return { nome: pedido?.full_name || u.full_name || u.email, login, terreno: pedido?.lot_code_informed ? `${pedido.lot_code_informed} (informado)` : "", situacao };
+  };
   const rotuloFuncao = (u: LinhaUsuario) => ((u.role as string) === "view" ? "Consulta (descontinuado)" : (ROTULO_PAPEL[u.role] ?? u.role));
   const funcoes = (atual: string) => (
-    <select name="role" defaultValue={atual} aria-label="Função">
+    <select name="role" defaultValue={atual} aria-label="Função" required>
+      {atual ? null : <option value="">Escolha a função…</option>}
       {PAPEIS.filter((p) => p !== "associado").map((p) => <option key={p} value={p}>{ROTULO_PAPEL[p]}</option>)}
     </select>
   );
@@ -100,20 +131,36 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
       })}
       {outros.length ? (
         <details className="det">
-          <summary>Logins que não são da equipe ({outros.length})</summary>
-          <p className="mute">São proprietários do portal ou cadastros sem função. O acesso dos proprietários é controlado em Proprietários e em Solicitações de acesso.</p>
-          <Tabela
-            colunas={[{ titulo: "Login" }, { titulo: "Dar função na equipe" }]}
-            linhas={outros.map((u) => [
-              <span key="u"><b>{u.full_name || "—"}</b><br /><span className="mute">{u.email}</span></span>,
-              <Form key="a" action={alterarUsuario} voltar="/usuarios" rotulo="Salvar" variante="sec" pequeno>
-                <input type="hidden" name="user" value={u.id} />
-                <input type="hidden" name="ativo" value="sim" />
-                {funcoes("treasurer")}
-                <input name="justificativa" placeholder="Justificativa" required aria-label="Justificativa" />
-              </Form>,
-            ])}
-          />
+          <summary>Logins de proprietários ({outros.length})</summary>
+          <p className="mute">
+            São pessoas do portal, não da equipe. O acesso delas é controlado em{" "}
+            <Link href="/solicitacoes" style={{ color: "var(--brand)", fontWeight: 600 }}>Solicitações de acesso</Link> e em{" "}
+            <Link href="/proprietarios" style={{ color: "var(--brand)", fontWeight: 600 }}>Proprietários</Link>.
+          </p>
+          {outros.map((u) => {
+            const p = pessoa(u);
+            return (
+              <section key={u.id} aria-label={p.nome} style={{ borderTop: "1px solid var(--line)", padding: "12px 0" }}>
+                <div style={{ overflowWrap: "anywhere" }}>
+                  <b>{p.nome}</b>
+                  <br />
+                  <span className="mute">{p.terreno ? `Terreno ${p.terreno} · ` : ""}{p.login}</span>
+                  <br />
+                  {p.situacao}
+                </div>
+                <details className="det">
+                  <summary>Dar função na equipe</summary>
+                  <p className="mute">Só para quem também vai trabalhar na administração, como tesoureiro ou auditor.</p>
+                  <Form action={alterarUsuario} voltar="/usuarios" rotulo="Salvar função" variante="sec" pequeno>
+                    <input type="hidden" name="user" value={u.id} />
+                    <input type="hidden" name="ativo" value="sim" />
+                    {funcoes("")}
+                    <input name="justificativa" placeholder="Justificativa" required aria-label="Justificativa para dar função" />
+                  </Form>
+                </details>
+              </section>
+            );
+          })}
         </details>
       ) : null}
       <div className="gap" />
