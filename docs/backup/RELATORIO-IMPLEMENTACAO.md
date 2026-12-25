@@ -68,3 +68,6 @@ Para publicar o aplicativo que envia a cópia ao Google Drive, o Google pede uma
 
 ## Correção das portas do banco descartável (24/12/2026)
 No ensaio do commit `a219473`, um dos testes nem começou: a porta 55322 já estava ocupada na máquina do GitHub. Ela ficava na faixa que o Linux usa ao acaso (32768 a 60999), então o backup diário poderia falhar de vez em quando. As portas passaram para 15322, 16322, 17322 e 18322.
+
+## Primeira execução com o banco de testes na nuvem (24/12/2026, 21:56)
+A conexão e a exportação funcionaram; a restauração de conferência falhou e nada foi enviado ao Drive. Causa: a tabela `storage.buckets` da nuvem tem três colunas que o banco descartável ainda não tem. Correção: colunas de `auth` e `storage` vazias em todas as linhas deixam de ser exigidas no destino. Se uma coluna nova tiver conteúdo, o backup falha e diz qual é, para nada se perder em silêncio. O ensaio passou a imitar a nuvem nesse ponto.

@@ -52,6 +52,11 @@ def detalhe():  # os dados são fictícios: aqui pode abrir o registro criptogra
     for p in sorted((W / "drive").rglob("*_detalhes.log.age"))[-1:]:
         return subprocess.run(["age", "-d", "-i", str(W / "principal"), str(p)], capture_output=True, text=True).stdout[-2500:]
     return ""
+# O Supabase da nuvem costuma estar mais novo que o banco descartável e já vem com as permissões padrão retiradas. Imita isso na origem.
+nuvem = A["DB_URL"].replace("//postgres:", "//supabase_admin:")
+print("colunas de storage.buckets aqui:", [x[0] for x in sql(nuvem, "select attname::text from pg_attribute where attrelid = 'storage.buckets'::regclass and attnum > 0 and not attisdropped order by 1")])
+sql(nuvem, "alter table storage.buckets add column if not exists versioning_status text, add column if not exists lifecycle_configuration jsonb, add column if not exists lifecycle_configuration_generation uuid, add column coluna_nova text; alter table auth.users add column coluna_nova text")
+for x in ("tables", "sequences", "functions"): sql(A["DB_URL"], f"alter default privileges in schema public revoke all on {x} from anon, authenticated, service_role")
 prog = [sys.executable, str(REPO / "backup/estancia_backup.py")]
 t0 = time.time(); r = subprocess.run([*prog, "executar", "--tipo", "diario", "--ambiente", "testes"], env=env, capture_output=True, text=True)
 ok("backup de um Supabase real, com restauração conferida", r.returncode == 0, r.stdout + r.stderr[-300:] + detalhe()); print(f"tempo do backup: {time.time() - t0:.0f} s")

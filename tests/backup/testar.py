@@ -91,6 +91,12 @@ try:
     r = bk(BACKUP_VERIFICA_DB_URL=f"{PG}/bk_origem"); ok("recusa usar a origem como banco de teste", r.returncode == 1 and "RECUSADO" in r.stdout)
     r = bk(BACKUP_DB_URL="postgresql://postgres.zfvsayvbpgthymmfecxd:x@exemplo.invalid/postgres"); ok("não mistura produção com testes", r.returncode == 1 and "não corresponde" in r.stdout)
 
+    # o Supabase da nuvem ganha colunas que o banco descartável ainda não tem
+    pausa = {"BACKUP_DESTINOS": "drive=drive:", "BACKUP_DESTINO_UNICO": "sim", "RCLONE_CONFIG_DRIVE_REMOTE": str(W / "coluna")}
+    sql("bk_origem", "alter table auth.users add column coluna_nova text"); r = bk(**pausa); ok("coluna nova do Supabase, vazia: backup continua aprovado", r.returncode == 0, r.stdout)
+    sql("bk_origem", "update auth.users set coluna_nova = 'conteudo-novo' where email like 'adm%'"); r = bk(**pausa); ok("coluna nova COM conteúdo: falha e diz qual é, sem perder em silêncio", r.returncode == 1 and "auth.users.coluna_nova" in r.stdout and "conteudo-novo" not in r.stdout, r.stdout)
+    sql("bk_origem", "alter table auth.users drop column coluna_nova")
+
     # retenção: 40 dias de conjuntos antigos copiados para os dois destinos
     agora = dt.datetime.now(dt.timezone.utc)
     def velho(dias, so_drive=False, situacao="aprovado"):

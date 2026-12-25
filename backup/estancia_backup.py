@@ -74,7 +74,9 @@ def rodar(d: Diario, args: list[str], erro: str, *, env: dict | None = None, ent
     if r.stderr:
         d.detalhe(f"{args[0]}: {r.stderr[-4000:]}")
     if r.returncode:
-        raise Falha(f"{erro} (código {r.returncode})")
+        # Só nomes de estrutura podem aparecer no registro público; o resto do erro pode ter dado pessoal.
+        falta = re.search(r'ERROR:\s+((?:column|relation|type|schema|role|extension) "[\w.]+"(?: of relation "[\w.]+")? does not exist)', r.stderr or "")
+        raise Falha(f"{erro} (código {r.returncode}{': ' + falta.group(1) if falta else ''})")
     return r.stdout
 
 
@@ -124,6 +126,43 @@ def tabelas(c) -> dict[str, list[str]]:
         or (n.nspname = 'storage' and c.relname = 'buckets') or (n.nspname = 'supabase_migrations' and c.relname = 'schema_migrations'))
       group by 1, 2 order by 1, 2""", (TABELAS_AUTH,)).fetchall()
     return {f"{s}.{t}": cols for s, t, cols in r}
+
+
+def so_colunas_usadas(c, mapa: dict[str, list[str]]) -> dict[str, list[str]]:
+    """As tabelas auth e storage são do Supabase, que cria colunas novas sem avisar. As que estão vazias em todas as
+    linhas não levam informação nenhuma, e exigir que existam no destino faria o backup falhar à toa."""
+    out = dict(mapa)
+    for t, cols in mapa.items():
+        if t.startswith(("auth.", "storage.")):
+            n = c.execute(f"select {', '.join(f'count({aspas(x)})' for x in cols)} from {aspas(t)}").fetchone()
+            out[t] = [x for x, q in zip(cols, n) if q] or [x for x in cols if x == "id"]
+    return out
+
+
+def adaptar_colunas(texto: str, destino: dict[str, list[str]]) -> str:
+    """Retira do texto as colunas que o destino não tem, só quando estão vazias em todas as linhas. Se houver conteúdo, falha."""
+    out, linhas = [], iter(texto.split("\n"))
+    for x in linhas:
+        m = re.fullmatch(r"COPY (\S+) \((.*)\) FROM stdin;", x)
+        if not m:
+            out.append(x)
+            continue
+        tabela, cols = m.group(1).replace('"', ""), [k.strip().strip('"') for k in m.group(2).split(",")]
+        dados = []
+        for y in linhas:
+            if y == "\\.":
+                break
+            dados.append(y.split("\t"))
+        tem = destino.get(tabela, [])
+        fora = [i for i, k in enumerate(cols) if k not in tem]
+        for i in fora:
+            if any(v[i] != "\\N" for v in dados):
+                raise Falha(f"O banco de destino é mais antigo que a origem: falta {tabela}.{cols[i]}, que tem conteúdo. Atualize a versão do Supabase do destino.")
+        if not dados:
+            continue
+        fica = [i for i in range(len(cols)) if i not in fora]
+        out += [f"COPY {m.group(1)} ({', '.join(aspas(cols[i]) for i in fica)}) FROM stdin;", *("\t".join(v[i] for i in fica) for v in dados), "\\."]
+    return "\n".join(out)
 
 
 def aspas(nome: str) -> str:
@@ -192,7 +231,7 @@ def exportar(url: str, pasta: Path, d: Diario, anterior: dict | None) -> dict:
         rodar(d, [*comum, "-Fc", "--data-only", *fora, "-f", str(pasta / "autenticacao.dump")], "Falha ao exportar os usuários.", env=env)
         (pasta / "externos.sql").write_text(ddl_externa(c), encoding="utf-8")
         info = {
-            "dados": assinar_dados(c, mapa), "estrutura": assinar_estrutura(c), "conferencias": conferencias(c), "auditoria": trilha(c),
+            "dados": assinar_dados(c, so_colunas_usadas(c, mapa)), "estrutura": assinar_estrutura(c), "conferencias": conferencias(c), "auditoria": trilha(c),
             "postgres": c.execute("select current_setting('server_version')").fetchone()[0],
             "extensoes": [r[0] for r in c.execute("select extname::text from pg_catalog.pg_extension order by 1").fetchall()],
             "arquivos_storage": c.execute("select count(*) from storage.objects").fetchone()[0] if c.execute("select to_regclass('storage.objects')").fetchone()[0] else 0,
@@ -230,6 +269,7 @@ def restaurar_banco(url: str, pasta: Path, d: Diario):
         # as tabelas restauradas ficariam MAIS abertas que as originais. No fim, o backup devolve o padrão que a origem tinha.
         for tipo in ("tables", "sequences", "functions"):
             c.execute(f"alter default privileges in schema public revoke all on {tipo} from anon, authenticated, service_role")
+        existentes = tabelas(c)
     # O esquema public já existe no destino, e as permissões padrão do supabase_admin não são nossas para refazer.
     lista = rodar(d, ["pg_restore", "-l", str(pasta / "banco.dump")], "Backup do banco ilegível.").splitlines()
     fica = [x for x in lista if not re.search(r" SCHEMA - public | COMMENT - SCHEMA public | DEFAULT ACL .* supabase_admin$", x)]
@@ -240,6 +280,7 @@ def restaurar_banco(url: str, pasta: Path, d: Diario):
     # Gatilhos desligados: com eles ligados a auditoria seria gerada de novo, em dobro.
     # O comando vai dentro da sessão (e não como opção de conexão) porque é assim que o Supabase o aceita.
     usuarios = rodar(d, ["pg_restore", "--no-owner", "--data-only", "-f", "-", str(pasta / "autenticacao.dump")], "Backup dos usuários ilegível.")
+    usuarios = adaptar_colunas(usuarios, existentes)
     dados = rodar(d, ["pg_restore", "--no-owner", "--section=data", "-L", str(toc), "-f", "-", str(pasta / "banco.dump")], "Backup dos dados ilegível.")
     psql = ["psql", "-X", "-q", "-v", "ON_ERROR_STOP=1", "--single-transaction", "-f", "-"]
     rodar(d, psql, "Falha ao restaurar usuários e dados.", env=env, entrada="set session_replication_role = replica;\n" + usuarios + "\n" + dados)
