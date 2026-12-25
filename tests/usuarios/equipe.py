@@ -44,7 +44,7 @@ try:
         if sem: ok("sem a chave: explica e não cria", ve("Falta configurar a chave") and not tem("/admin/"))
         else:
             ok("mostra o link", ve("Link de Novo Tesoureiro pronto")); k = g.get_by_label("Link para criar a senha").input_value()
-            ok("link com o endereço certo", k == f"{'https://estanciadalagoa.vercel.app' if oficial else W}/nova-senha?token_hash={TK}&type=recovery"); u = tem("/admin/users")[0]
+            ok("link com o endereço certo", k == f"{'https://estanciadalagoa.vercel.app' if oficial else W}/nova-senha?token_hash={TK}&type=recovery&equipe=1"); u = tem("/admin/users")[0]
             ok("conta criada sem senha, com a chave do servidor", u[2]["email"] == "novo@exemplo.invalid" and "password" not in u[2] and u[2]["user_metadata"]["full_name"] == "Novo Tesoureiro" and "servidor-ficticia" in u[3])
             r = tem("alterar_perfil")[0]; ok("função dada com a sessão do administrador", r[2] == {"p_user": N, "p_role": "treasurer", "p_active": True, "p_justificativa": "eleito"} and tok in r[3])
             ok("mensagem pronta para WhatsApp", TK in g.get_by_text("Enviar pelo WhatsApp").get_attribute("href")); g.screenshot(path="/tmp/eq-link.png", full_page=True)

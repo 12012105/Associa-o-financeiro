@@ -67,7 +67,7 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch(args=["--no-proxy-server"])
         for nome, m, msg in [("CPF inválido", dict(cpf="111.111.111-11"), "CPF inválido"), ("dígito errado", dict(cpf="529.982.247-24"), "CPF inválido"),
-                             ("senha curta", dict(senha="abc1", senha2="abc1"), "pelo menos 10"), ("senhas diferentes", dict(senha2="outrasenha12"), "não são iguais"),
+                             ("senha curta", dict(senha="abc1", senha2="abc1"), "pelo menos 8"), ("senhas diferentes", dict(senha2="outrasenha12"), "não são iguais"),
                              ("nome incompleto", dict(nome="Maria"), "nome completo"), ("telefone", dict(telefone="123"), "DDD")]:
             pg = abrir(b); pedidos.clear(); preencher(pg, **m)
             ok(f"{nome}: recusado sem chamar o banco", espera(pg, msg) and not pedidos); pg.close()

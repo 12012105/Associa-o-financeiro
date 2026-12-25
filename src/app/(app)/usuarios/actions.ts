@@ -34,7 +34,7 @@ async function gerarLink(servidor: NonNullable<ReturnType<typeof clienteServidor
   }
   const h = await headers();
   const base = ambienteDeTestes() ? `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}` : ENDERECO_OFICIAL;
-  return `${base}/nova-senha?token_hash=${encodeURIComponent(token)}&type=recovery`;
+  return `${base}/nova-senha?token_hash=${encodeURIComponent(token)}&type=recovery&equipe=1`;
 }
 
 export async function criarUsuario(_anterior: EstadoLinkEquipe, fd: FormData): Promise<EstadoLinkEquipe> {

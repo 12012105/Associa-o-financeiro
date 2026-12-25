@@ -14,7 +14,10 @@ class Falso(BaseHTTPRequestHandler):
         b = json.dumps(o).encode(); self.send_response(c); self.send_header("content-type", "application/json"); self.send_header("content-length", str(len(b))); self.end_headers(); self.wfile.write(b)
     def corpo(self):
         o = json.loads(self.rfile.read(int(self.headers.get("content-length") or 0)) or b"{}"); pedidos.append((self.command, self.path, o)); return o
-    def do_GET(self): self.resp(200, {**USER, "id": "outra"}) if modo.get("logado") else self.resp(401, {"code": "no_session", "msg": "x"})
+    def do_GET(self):
+        if "/profiles" in self.path: return self.resp(200, [{"role": modo.get("papel", "associado")}])
+        if (self.headers.get("authorization") or "").endswith(SES["access_token"]) and not modo.get("logado"): return self.resp(200, USER)
+        self.resp(200, {**USER, "id": "outra"}) if modo.get("logado") else self.resp(401, {"code": "no_session", "msg": "x"})
     def do_PUT(self):
         self.corpo()
         self.resp(200, USER) if modo["troca"] == "ok" else self.resp(422, {"code": modo["troca"], "error_code": modo["troca"], "msg": "x"})
@@ -69,7 +72,7 @@ try:
         pg = abrir("/nova-senha"); ok("nova senha sem link: não abre formulário", espera(pg, "pelo link que enviamos") and pg.locator("form").count() == 0)
         def nova(s1, s2):
             pg = abrir(f"/nova-senha?token_hash={T}&type=recovery"); pg.fill("#senha", s1); pg.fill("#senha2", s2); pg.get_by_role("button", name="Salvar senha").click(); return pg
-        pg = nova("curta1", "curta1"); ok("senha curta: recusada sem gastar o link", espera(pg, "pelo menos 10") and not tem("/verify"))
+        pg = nova("curta1", "curta1"); ok("senha curta: recusada sem gastar o link", espera(pg, "pelo menos 8") and not tem("/verify"))
         pg = nova("senhaficticia1", "outrasenha123"); ok("senhas diferentes: recusadas sem gastar o link", espera(pg, "não são iguais") and not tem("/verify"))
         pg = nova("senhaficticia1", "senhaficticia1"); ok("senha trocada: volta ao login", espera(pg, "Senha alterada"))
         ok("troca: código de recuperação, auditoria e sessões encerradas", tem("/verify")[0][2]["type"] == "recovery" and [x for x in pedidos if x[0] == "PUT"][0][2]["password"] == "senhaficticia1" and tem("registrar_evento")[0][2] == {"p_acao": "SENHA_REDEFINIDA"} and "scope=global" in tem("/logout")[0][1])
@@ -80,6 +83,10 @@ try:
         pg.reload(); modo["troca"] = "ok"; pg.fill("#senha", "certaficticia3"); pg.fill("#senha2", "certaficticia3"); pg.get_by_role("button", name="Salvar senha").click(); ok("abriu o mesmo link de novo e trocou a senha", espera(pg, "Senha alterada") and len(tem("/verify")) == 1 and [x for x in pedidos if x[0] == "PUT"][-1][2]["password"] == "certaficticia3")
         ok("depois da troca a autorização é apagada", not [c for c in pg.context.cookies(U + "/nova-senha") if c["name"] == "link_senha" and c["value"]])
         pg.goto(U + f"/nova-senha?token_hash={T}"); pg.fill("#senha", "certaficticia4"); pg.fill("#senha2", "certaficticia4"); pg.get_by_role("button", name="Salvar senha").click(); ok("link já usado para trocar não serve outra vez", espera(pg, "venceu ou já foi usado")); modo["verify"] = "ok"; modo["logado"] = False
+        pg = nova("lagoa227", "lagoa227"); ok("proprietário: 8 caracteres bastam", espera(pg, "Senha alterada"))
+        modo["papel"] = "treasurer"; pg = nova("lagoa227", "lagoa227"); ok("equipe: 8 é pouco, avisa e continua na mesma tela", espera(pg, "pelo menos 10") and pg.get_by_text("10 caracteres ou mais").count() == 1 and not [x for x in pedidos if x[0] == "PUT"])
+        pg.fill("#senha", "lagoaazul27"); pg.fill("#senha2", "lagoaazul27"); pg.get_by_role("button", name="Salvar senha").click(); ok("equipe: com 10 ou mais, troca sem pedir outro link", espera(pg, "Senha alterada") and len(tem("/verify")) == 1); modo["papel"] = "associado"
+        pg = abrir(f"/nova-senha?token_hash={T}&equipe=1"); ok("link criado para a equipe já mostra a regra de 10", espera(pg, "10 caracteres ou mais"))
         pg = abrir(f"/nova-senha?token_hash={T}"); n = lambda: pg.locator(".regras-senha .ok").count(); a0 = n(); pg.fill("#senha", "abc"); a1 = n(); pg.fill("#senha", "certaficticia3"); pg.fill("#senha2", "certaficticia3"); ok("regras marcadas enquanto digita", (a0, a1, n()) == (0, 1, 4)); pg.get_by_text("Mostrar a senha").click(); ok("mostrar a senha", pg.get_attribute("#senha", "type") == "text")
         pg = abrir("/login"); pg.fill("#email", "x@exemplo.invalid"); pg.fill("#senha", "senhaficticia1"); pg.get_by_role("button", name="Entrar").click(); ok("login sem confirmar: avisa e oferece outro link", espera(pg, "Pedir outro link de confirmação"))
         modo["login"] = "invalid_credentials"; pg = abrir("/login"); pg.fill("#email", "x@exemplo.invalid"); pg.fill("#senha", "errada"); pg.get_by_role("button", name="Entrar").click(); ok("senha errada: mensagem genérica", espera(pg, "E-mail ou senha incorretos") and pg.get_by_text("Pedir outro link").count() == 0)

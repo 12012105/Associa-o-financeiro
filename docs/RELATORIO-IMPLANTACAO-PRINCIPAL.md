@@ -44,5 +44,6 @@ A pedido do usuário, o domínio `estanciadalagoa.vercel.app` foi adicionado ao 
 - **Pedido do responsável:** se a senha fosse recusada, o link se perdia. Acontecia quando a senha nova era igual à atual ou fraca: o Supabase só avisa depois de usar o link.
 - **Agora** a pessoa corrige na mesma tela, ou abre o mesmo link de novo no mesmo aparelho, por até 30 minutos. A autorização fica num cookie protegido, só dessa página, apagado depois da troca.
 - As regras aparecem na tela e são marcadas enquanto a pessoa digita, com opção de mostrar a senha. Vale também para o cadastro.
-- **Testes:** `tests/acesso/simulado.py` 29 de 29; `tests/cadastro/simulado.py` 25 de 25.
+- **Testes:** `tests/acesso/simulado.py` 33 de 33; `tests/cadastro/simulado.py` 25 de 25.
 - **Conferido no oficial:** o link do e-mail abre a tela certa. O backup automático de 25/12 foi aprovado.
+- **Tamanho da senha, escolhido pelo responsável:** 8 caracteres para proprietários e 10 para a equipe, sempre com letra e número. As senhas já criadas continuam valendo.
