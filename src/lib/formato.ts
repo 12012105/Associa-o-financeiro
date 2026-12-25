@@ -52,6 +52,18 @@ export function proximoMes(ref: string): string {
   return d.toISOString().slice(0, 10);
 }
 
+// Primeiro mês do sistema: a cobrança do mês usa as leituras do mês anterior e vence no dia 15.
+// Até o dia 15 ainda dá para cobrar o mês atual; depois, sugere o seguinte.
+export function primeiroMes(hoje: string): string {
+  const mes = `${hoje.slice(0, 7)}-01`;
+  return Number(hoje.slice(8, 10)) <= 15 ? mes : proximoMes(mes);
+}
+
+// "123.456" pode ser cento e vinte e três mil ou 123 vírgula 456. Na leitura, melhor recusar do que adivinhar.
+export function leituraAmbigua(texto: string): boolean {
+  return texto.includes(".") && !texto.includes(",");
+}
+
 export function somar(valores: Array<number | string | null | undefined>): number {
   return Math.round(valores.reduce<number>((t, v) => t + Number(v ?? 0), 0) * 100) / 100;
 }

@@ -60,7 +60,7 @@ export default async function Leituras({ searchParams }: { searchParams: Promise
         {perfil.role === "leitor"
           ? "Seu acesso é só para lançar as leituras. Valores e proprietários não aparecem para este perfil. "
           : ""}
-        Água em litros e energia em kWh. O consumo é a diferença para a leitura anterior. A leitura não pode ser menor que a
+        Água em litros (relógio em m³: multiplique por 1.000) e energia em kWh. Digite sem ponto: 123456. O consumo é a diferença para a leitura anterior. A leitura não pode ser menor que a
         anterior. Terreno sem leitura fica pendente: nada é estimado nem repetido. A primeira leitura de cada medidor é só a referência.
       </Aviso>
 

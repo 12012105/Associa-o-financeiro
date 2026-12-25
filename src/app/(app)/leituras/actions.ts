@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { destino, numeroFlex } from "@/lib/acao";
+import { leituraAmbigua } from "@/lib/formato";
 
 export async function salvarLeituras(fd: FormData) {
   const caminho = destino(fd, "/leituras");
@@ -16,6 +17,10 @@ export async function salvarLeituras(fd: FormData) {
     if (!texto) continue;
     const id = chave.slice(2);
     const rotulo = String(fd.get("l_" + id) ?? id);
+    if (leituraAmbigua(texto)) {
+      erros.push(`${rotulo}: digite sem ponto (ex.: 123456)`);
+      continue;
+    }
     const valor = numeroFlex(texto);
     if (!Number.isFinite(valor)) {
       erros.push(`${rotulo}: valor inválido`);

@@ -66,3 +66,9 @@ Fechar cobra a mensalidade de todos os marcados em janeiro. Se a mensalidade só
 4. Confirmar os pagamentos em **Pagamentos** e lançar as **Despesas**.
 
 O backup roda sozinho toda madrugada. Depois de fechar o mês, vale rodar um backup manual no GitHub.
+
+## Correções prontas, ainda só no ambiente de testes
+- O mês já vem sugerido certo (janeiro de 2027), com aviso para conferir o ano.
+- Leitura digitada com ponto é recusada com aviso, em vez de virar um número errado.
+
+Enquanto não forem para o sistema oficial, valem os cuidados das etapas 2 e 3.

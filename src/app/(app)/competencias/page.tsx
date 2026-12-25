@@ -3,7 +3,7 @@ import { exigirPapel } from "@/lib/auth";
 import { PAPEIS_EQUIPE } from "@/lib/papeis";
 import { createClient } from "@/lib/supabase/server";
 import { Aviso, Cabecalho, Form, Kpi, Pill, Retorno, Tabela } from "@/components/ui";
-import { brl, dataBR, mesAno, numero, proximoMes, rotulo, somar } from "@/lib/formato";
+import { brl, dataBR, hojeISO, mesAno, numero, primeiroMes, proximoMes, rotulo, somar } from "@/lib/formato";
 import { abrirCompetencia, fecharCompetencia } from "./actions";
 
 type Comp = { id: string; ref: string; status: string };
@@ -38,7 +38,7 @@ export default async function Competencias({ searchParams }: { searchParams: Pro
   const semTarifa = previa.some((p) => p.pendencia === "Sem tarifa de energia");
   const total = somar(previa.map((p) => p.valor));
   const ultimo = comps[0];
-  const proxima = ultimo ? proximoMes(ultimo.ref) : "2026-01-01";
+  const proxima = ultimo ? proximoMes(ultimo.ref) : primeiroMes(hojeISO());
 
   return (
     <div>
@@ -51,6 +51,9 @@ export default async function Competencias({ searchParams }: { searchParams: Pro
           {podeFechar ? (
             <Form action={abrirCompetencia} voltar="/competencias" rotulo="Abrir competência">
               <input type="month" name="mes" defaultValue={proxima.slice(0, 7)} required aria-label="Mês da competência" />
+              <p className="mute">
+                Mês da cobrança. Ele usa as leituras do mês anterior.{ultimo ? "" : " Confira o mês e o ano: depois de aberto, não dá para desfazer, e os próximos seguem em ordem."}
+              </p>
             </Form>
           ) : (
             <p className="mute">O tesoureiro ou o administrador abre a próxima competência.</p>
