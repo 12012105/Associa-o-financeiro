@@ -12,6 +12,16 @@ export function cpfValido(cpf: string): boolean {
   return digito(9) === Number(cpf[9]) && digito(10) === Number(cpf[10]);
 }
 
+// Mostradas na tela enquanto a pessoa digita. Mesmas regras de erroSenha.
+export function regrasSenha(senha: string, senha2: string): { texto: string; ok: boolean }[] {
+  return [
+    { texto: "10 caracteres ou mais", ok: senha.length >= 10 },
+    { texto: "Pelo menos uma letra", ok: /[A-Za-zÀ-ÿ]/.test(senha) },
+    { texto: "Pelo menos um número", ok: /\d/.test(senha) },
+    { texto: "As duas senhas iguais", ok: senha !== "" && senha === senha2 },
+  ];
+}
+
 export function erroSenha(senha: string, senha2: string): string | null {
   if (senha.length < 10 || !/[A-Za-zÀ-ÿ]/.test(senha) || !/\d/.test(senha))
     return "A senha precisa ter pelo menos 10 caracteres, com letras e números.";

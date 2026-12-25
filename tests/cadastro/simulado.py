@@ -94,7 +94,7 @@ try:
         ok("limite de tentativas: recusado sem criar usuário", espera(pg, "Muitas tentativas") and not any("/admin/users" in x[1] for x in pedidos)); pg.close(); modo["limite"] = True
         pg = abrir(b); pedidos.clear()
         pg.route("**/cadastro", lambda r: r.fulfill(status=404, headers={"x-nextjs-action-not-found": "1", "content-type": "text/plain"}, body="Server action not found.") if r.request.method == "POST" else r.continue_())
-        preencher(pg); ok("página de versão antiga: aviso para atualizar, sem gravar", espera(pg, "A página pode estar desatualizada") and not pedidos)
+        preencher(pg); ok("página de versão antiga: aviso para atualizar, sem gravar", espera(pg, "a página estar desatualizada") and not pedidos)
         pg.unroute("**/cadastro"); pg.get_by_role("button", name="Atualizar a página").click(); ok("botão recarrega o formulário", pg.wait_for_selector("[name=cpf]")); pg.close()
         TOKEN["v"] = "RUIM"; pg = abrir(b); pedidos.clear(); preencher(pg)
         ok("robô: recusado sem chamar o banco", espera(pg, "não é um robô") and not pedidos); pg.close(); TOKEN["v"] = "BOM"

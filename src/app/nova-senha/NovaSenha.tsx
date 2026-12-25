@@ -1,30 +1,39 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
-import { BotaoEnviar } from "@/components/BotaoEnviar";
+import { startTransition, useActionState, useState } from "react";
+import { CamposSenha } from "@/components/CamposSenha";
+import { erroSenha } from "@/lib/cadastro";
 import { salvarNovaSenha, type EstadoToken } from "../acesso/actions";
 
 export function NovaSenha({ token }: { token: string }) {
-  const [estado, acao] = useActionState<EstadoToken, FormData>(salvarNovaSenha, {});
+  const [estado, acao, enviando] = useActionState<EstadoToken, FormData>(salvarNovaSenha, {});
+  const [erroLocal, setErroLocal] = useState("");
+
+  function enviar(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault(); // mantém o que foi digitado se houver erro
+    const fd = new FormData(e.currentTarget);
+    const erro = erroSenha(String(fd.get("senha") ?? ""), String(fd.get("senha2") ?? ""));
+    setErroLocal(erro ?? "");
+    if (!erro) startTransition(() => acao(fd));
+  }
+
   if (estado.vencido) {
     return (
       <div role="alert">
-        <p>{estado.erro ? `${estado.erro} Peça um link novo para tentar outra vez.` : "Este link venceu ou já foi usado."}</p>
+        <p>Este link venceu ou já foi usado.</p>
         <p className="mute">Se você é da equipe da associação, peça um link novo ao administrador.</p>
         <Link href="/esqueci-senha" className="btn">Pedir outro link</Link>
       </div>
     );
   }
   return (
-    <form action={acao}>
+    <form onSubmit={enviar} noValidate>
       <input type="hidden" name="token" value={token} />
-      <label className="rot" htmlFor="senha">Senha nova</label>
-      <input id="senha" name="senha" type="password" autoComplete="new-password" placeholder="10 ou mais, com letras e números" required />
-      <label className="rot" htmlFor="senha2">Repita a senha</label>
-      <input id="senha2" name="senha2" type="password" autoComplete="new-password" required />
-      <div className="err" role="alert">{estado.erro ?? ""}</div>
-      <BotaoEnviar>Salvar senha</BotaoEnviar>
+      <CamposSenha rotulo="Senha nova" />
+      <div className="err" role="alert">{erroLocal || (enviando ? "" : estado.erro ?? "")}</div>
+      {estado.igual && !erroLocal && !enviando ? <p style={{ fontSize: 14 }}>Quer ficar com a senha atual? <Link href="/login" style={{ color: "var(--brand)" }}>Entre com ela</Link>.</p> : null}
+      <button type="submit" className="btn" style={{ width: "100%", marginTop: 8 }} disabled={enviando}>{enviando ? "Aguarde..." : "Salvar senha"}</button>
     </form>
   );
 }

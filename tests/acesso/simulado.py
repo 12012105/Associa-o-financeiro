@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 UID = "11111111-1111-4111-8111-111111111111"; T = "pkce_" + "a" * 40
 modo = {"verify": "ok", "troca": "ok", "envio": 200, "login": "email_not_confirmed"}; pedidos = []
 USER = {"id": UID, "aud": "authenticated", "role": "authenticated", "email": "x@exemplo.invalid", "app_metadata": {}, "user_metadata": {}, "created_at": "2026-01-01T00:00:00Z"}
-SES = {"access_token": "h.eyJleHAiOjQxMDAwMDAwMDAsInN1YiI6IjEifQ.s", "refresh_token": "r", "token_type": "bearer", "expires_in": 3600, "expires_at": 4100000000, "user": USER}
+SES = {"access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjQxMDAwMDAwMDAsInN1YiI6IjEifQ.c2ln", "refresh_token": "r", "token_type": "bearer", "expires_in": 3600, "expires_at": 4100000000, "user": USER}
 
 class Falso(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -74,7 +74,13 @@ try:
         pg = nova("senhaficticia1", "senhaficticia1"); ok("senha trocada: volta ao login", espera(pg, "Senha alterada"))
         ok("troca: código de recuperação, auditoria e sessões encerradas", tem("/verify")[0][2]["type"] == "recovery" and [x for x in pedidos if x[0] == "PUT"][0][2]["password"] == "senhaficticia1" and tem("registrar_evento")[0][2] == {"p_acao": "SENHA_REDEFINIDA"} and "scope=global" in tem("/logout")[0][1])
         modo["verify"] = "x"; pg = nova("senhaficticia1", "senhaficticia1"); ok("link de senha vencido: não troca", espera(pg, "venceu ou já foi usado") and not [x for x in pedidos if x[0] == "PUT"]); modo["verify"] = "ok"
-        modo["troca"] = "same_password"; pg = nova("senhaficticia1", "senhaficticia1"); ok("mesma senha: explica e pede link novo", espera(pg, "diferente da atual") and not tem("registrar_evento")); modo["troca"] = "ok"
+        modo["troca"] = "same_password"; modo["logado"] = True; pg = nova("senhaficticia1", "senhaficticia1"); ok("mesma senha: explica e continua na mesma tela, com o que foi digitado", espera(pg, "Essa já é a sua senha atual") and pg.input_value("#senha") == "senhaficticia1" and not tem("registrar_evento")); pg.screenshot(path="/tmp/nova-senha.png")
+        ck = [c for c in pg.context.cookies(U + "/nova-senha") if c["name"] == "link_senha"]; ok("autorização do link: protegida, só nesta página, por 30 minutos", len(ck) == 1 and ck[0]["httpOnly"] and ck[0]["sameSite"] == "Strict" and ck[0]["path"] == "/nova-senha" and 1700 < ck[0]["expires"] - time.time() < 1810 and T not in ck[0]["value"])
+        modo["verify"] = "x"; modo["troca"] = "weak_password"; pg.fill("#senha", "outraficticia2"); pg.fill("#senha2", "outraficticia2"); pg.get_by_role("button", name="Salvar senha").click(); ok("senha fraca: também continua na mesma tela, sem usar o link de novo", espera(pg, "fraca ou já vazou") and len(tem("/verify")) == 1)
+        pg.reload(); modo["troca"] = "ok"; pg.fill("#senha", "certaficticia3"); pg.fill("#senha2", "certaficticia3"); pg.get_by_role("button", name="Salvar senha").click(); ok("abriu o mesmo link de novo e trocou a senha", espera(pg, "Senha alterada") and len(tem("/verify")) == 1 and [x for x in pedidos if x[0] == "PUT"][-1][2]["password"] == "certaficticia3")
+        ok("depois da troca a autorização é apagada", not [c for c in pg.context.cookies(U + "/nova-senha") if c["name"] == "link_senha" and c["value"]])
+        pg.goto(U + f"/nova-senha?token_hash={T}"); pg.fill("#senha", "certaficticia4"); pg.fill("#senha2", "certaficticia4"); pg.get_by_role("button", name="Salvar senha").click(); ok("link já usado para trocar não serve outra vez", espera(pg, "venceu ou já foi usado")); modo["verify"] = "ok"; modo["logado"] = False
+        pg = abrir(f"/nova-senha?token_hash={T}"); n = lambda: pg.locator(".regras-senha .ok").count(); a0 = n(); pg.fill("#senha", "abc"); a1 = n(); pg.fill("#senha", "certaficticia3"); pg.fill("#senha2", "certaficticia3"); ok("regras marcadas enquanto digita", (a0, a1, n()) == (0, 1, 4)); pg.get_by_text("Mostrar a senha").click(); ok("mostrar a senha", pg.get_attribute("#senha", "type") == "text")
         pg = abrir("/login"); pg.fill("#email", "x@exemplo.invalid"); pg.fill("#senha", "senhaficticia1"); pg.get_by_role("button", name="Entrar").click(); ok("login sem confirmar: avisa e oferece outro link", espera(pg, "Pedir outro link de confirmação"))
         modo["login"] = "invalid_credentials"; pg = abrir("/login"); pg.fill("#email", "x@exemplo.invalid"); pg.fill("#senha", "errada"); pg.get_by_role("button", name="Entrar").click(); ok("senha errada: mensagem genérica", espera(pg, "E-mail ou senha incorretos") and pg.get_by_text("Pedir outro link").count() == 0)
         pg.screenshot(path="/tmp/login.png"); b.close()

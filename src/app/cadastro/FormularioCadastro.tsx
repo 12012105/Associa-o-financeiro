@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
 import { Antirrobo } from "@/components/Antirrobo";
+import { CamposSenha } from "@/components/CamposSenha";
 import { lerCadastro } from "@/lib/cadastro";
 import { solicitarCadastro, type EstadoCadastro } from "./actions";
 
@@ -47,10 +48,7 @@ export function FormularioCadastro({ chaveSite }: { chaveSite: string }) {
       <input id="terreno" name="terreno" placeholder="Se tiver mais de um, informe um deles" maxLength={40} />
       <label className="rot" htmlFor="email">E-mail</label>
       <input id="email" name="email" type="email" autoComplete="email" maxLength={254} />
-      <label className="rot" htmlFor="senha">Crie uma senha</label>
-      <input id="senha" name="senha" type="password" autoComplete="new-password" placeholder="10 ou mais, com letras e números" />
-      <label className="rot" htmlFor="senha2">Repita a senha</label>
-      <input id="senha2" name="senha2" type="password" autoComplete="new-password" />
+      <CamposSenha rotulo="Crie uma senha" />
       <label style={{ display: "flex", gap: 8, alignItems: "flex-start", margin: "12px 0", fontSize: 14 }}>
         <input type="checkbox" name="declaro" style={{ width: "auto", marginTop: 3 }} />
         <span>Declaro que sou proprietário(a) do terreno informado.</span>

@@ -39,3 +39,10 @@ A pedido do usuário, o domínio `estanciadalagoa.vercel.app` foi adicionado ao 
 - **Primeiro cadastro real** recebido, com e-mail confirmado, aprovado e vinculado a um proprietário.
 - **Achado:** a primeira confirmação levou a `localhost:3000`, porque o Site URL e os modelos de e-mail ainda eram os padrões do Supabase. O responsável informou a correção.
 - **A conferir antes de divulgar:** link do "Esqueci minha senha" com os modelos novos; chave do CPF do papel igual à do sistema; entrada do proprietário aprovado no portal. Os e-mails têm caído no spam.
+
+## Troca de senha mais simples (25/12/2026, só na `etapa2-telas`)
+- **Pedido do responsável:** se a senha fosse recusada, o link se perdia. Acontecia quando a senha nova era igual à atual ou fraca: o Supabase só avisa depois de usar o link.
+- **Agora** a pessoa corrige na mesma tela, ou abre o mesmo link de novo no mesmo aparelho, por até 30 minutos. A autorização fica num cookie protegido, só dessa página, apagado depois da troca.
+- As regras aparecem na tela e são marcadas enquanto a pessoa digita, com opção de mostrar a senha. Vale também para o cadastro.
+- **Testes:** `tests/acesso/simulado.py` 29 de 29; `tests/cadastro/simulado.py` 25 de 25.
+- **Conferido no oficial:** o link do e-mail abre a tela certa. O backup automático de 25/12 foi aprovado.

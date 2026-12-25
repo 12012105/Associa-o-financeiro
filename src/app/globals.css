@@ -143,3 +143,8 @@ dialog.guia h2 { font-size: 20px; }
 dialog.guia ol { list-style: decimal; padding-left: 22px; display: grid; gap: 12px; margin: 14px 0; }
 dialog.guia svg { display: inline-block; vertical-align: middle; color: var(--brand); }
 @media print { .faixa-app { display: none; } html[data-antigo] main.conteudo > * { visibility: visible; } }
+
+/* Regras da senha, conferidas enquanto a pessoa digita */
+.regras-senha { list-style: none; padding: 0; margin: 8px 0 0; font-size: 14px; color: var(--muted); display: grid; gap: 2px; }
+.regras-senha .ok { color: var(--ok); font-weight: 600; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

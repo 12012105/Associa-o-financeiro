@@ -1,5 +1,7 @@
 "use server";
 
+import { createHash } from "node:crypto";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { emailValido, erroSenha } from "@/lib/cadastro";
 import { passarBarreiras } from "@/lib/servidor/barreiras";
@@ -8,7 +10,7 @@ import { clienteAvulso } from "@/lib/servidor/segredos";
 import { createClient } from "@/lib/supabase/server";
 
 export type EstadoLink = { erro?: string; enviado?: boolean; tentativa: number };
-export type EstadoToken = { erro?: string; vencido?: boolean; pronto?: boolean };
+export type EstadoToken = { erro?: string; vencido?: boolean; pronto?: boolean; igual?: boolean };
 
 async function pedirLink(anterior: EstadoLink, fd: FormData, enviar: (email: string) => Promise<void>): Promise<EstadoLink> {
   const tentativa = anterior.tentativa + 1;
@@ -56,23 +58,47 @@ export async function confirmarEmail(_anterior: EstadoToken, fd: FormData): Prom
   return { pronto: true };
 }
 
+// O Supabase só aceita o link uma vez, e só depois disso diz se a senha é repetida ou fraca. Para a pessoa poder
+// corrigir na mesma tela, a autorização do link fica guardada por 30 minutos, só neste aparelho e só nesta página.
+const COOKIE_LINK = "link_senha";
+const marcaDoLink = (token: string) => createHash("sha256").update(token).digest("hex");
+// Fora de https só nos testes locais; no site é sempre "secure".
+const opcoesLink = async () => ({ httpOnly: true, sameSite: "strict", secure: (await headers()).get("x-forwarded-proto") !== "http", path: "/nova-senha" }) as const;
+
+async function abrirLinkDeSenha(token: string) {
+  const s = clienteAvulso();
+  const jarro = await cookies();
+  try {
+    const g = JSON.parse(jarro.get(COOKIE_LINK)?.value ?? "null") as { m: string; a: string; r: string } | null;
+    if (g && g.m === marcaDoLink(token)) {
+      const { error } = await s.auth.setSession({ access_token: g.a, refresh_token: g.r });
+      if (!error) return s;
+    }
+  } catch {
+    // guardado inválido: segue pelo link
+  }
+  const { data, error } = await s.auth.verifyOtp({ token_hash: token, type: "recovery" });
+  if (error || !data.session) return null;
+  const guardar = { m: marcaDoLink(token), a: data.session.access_token, r: data.session.refresh_token };
+  jarro.set(COOKIE_LINK, JSON.stringify(guardar), { ...(await opcoesLink()), maxAge: 30 * 60 });
+  return s;
+}
+
 export async function salvarNovaSenha(_anterior: EstadoToken, fd: FormData): Promise<EstadoToken> {
   const senha = String(fd.get("senha") ?? "");
   const ruim = erroSenha(senha, String(fd.get("senha2") ?? ""));
   if (ruim) return { erro: ruim }; // antes de gastar o link
   const token = lerToken(fd);
-  if (!token) return { vencido: true };
-  const s = clienteAvulso();
-  const { error } = await s.auth.verifyOtp({ token_hash: token, type: "recovery" });
-  if (error) return { vencido: true };
+  const s = token ? await abrirLinkDeSenha(token) : null;
+  if (!s) return { vencido: true };
   const troca = await s.auth.updateUser({ password: senha });
   if (troca.error) {
-    await s.auth.signOut();
-    if (troca.error.code === "same_password") return { vencido: true, erro: "A senha nova precisa ser diferente da atual." };
-    if (troca.error.code === "weak_password") return { vencido: true, erro: "Essa senha é fraca ou já vazou em outros sites. Escolha outra." };
+    if (troca.error.code === "same_password") return { igual: true, erro: "Essa já é a sua senha atual. Escolha uma diferente." };
+    if (troca.error.code === "weak_password") return { erro: "Essa senha é fraca ou já vazou em outros sites. Escolha outra." };
     console.error("senha: troca", troca.error.code ?? "sem código");
-    return { vencido: true, erro: "Não foi possível trocar a senha." };
+    return { erro: "Não foi possível trocar a senha agora. Tente de novo." };
   }
+  (await cookies()).set(COOKIE_LINK, "", { ...(await opcoesLink()), maxAge: 0 });
   await s.rpc("registrar_evento_auditoria", { p_acao: "SENHA_REDEFINIDA" });
   await s.auth.signOut({ scope: "global" }); // encerra acessos abertos com a senha antiga
   await encerrarAcessoDoAparelho();
