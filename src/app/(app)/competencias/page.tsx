@@ -4,7 +4,9 @@ import { PAPEIS_EQUIPE } from "@/lib/papeis";
 import { createClient } from "@/lib/supabase/server";
 import { Aviso, Cabecalho, Form, Kpi, Pill, Retorno, Tabela } from "@/components/ui";
 import { brl, dataBR, hojeISO, mesAno, numero, primeiroMes, proximoMes, rotulo, somar } from "@/lib/formato";
+import { ENDERECO_OFICIAL } from "@/lib/ambiente";
 import { abrirCompetencia, fecharCompetencia } from "./actions";
+import { AvisoGrupo } from "./AvisoGrupo";
 
 type Comp = { id: string; ref: string; status: string };
 type Previa = {
@@ -38,12 +40,26 @@ export default async function Competencias({ searchParams }: { searchParams: Pro
   const semTarifa = previa.some((p) => p.pendencia === "Sem tarifa de energia");
   const total = somar(previa.map((p) => p.valor));
   const ultimo = comps[0];
+  // Último mês fechado que ainda não venceu: dá para avisar o grupo.
+  const fechada = podeFechar ? comps.find((c) => c.status === "fechada") : undefined;
+  const { data: umaCobranca } = fechada
+    ? await supabase.from("cobrancas").select("vencimento").eq("competencia_id", fechada.id).gte("vencimento", hojeISO()).order("vencimento").limit(1).maybeSingle()
+    : { data: null };
+  const vencimento = (umaCobranca as { vencimento: string } | null)?.vencimento;
   const proxima = ultimo ? proximoMes(ultimo.ref) : primeiroMes(hojeISO());
 
   return (
     <div>
       <Cabecalho titulo="Fechamento do mês" subtitulo="Abrir a competência, conferir a prévia e gerar as cobranças" />
       <Retorno ok={ok} erro={erro} />
+
+      {fechada && vencimento ? (
+        <div className="card" style={{ marginBottom: 14 }}>
+          <h2>Avisar os proprietários: {mesAno(fechada.ref)}</h2>
+          <p className="mute">O sistema não manda aviso sozinho. Confira a mensagem e escolha o grupo no WhatsApp. Ela não leva nomes nem valores.</p>
+          <AvisoGrupo key={fechada.id} mes={mesAno(fechada.ref).toLowerCase()} vencimento={dataBR(vencimento)} site={ENDERECO_OFICIAL} />
+        </div>
+      ) : null}
 
       {!aberta ? (
         <div className="card">

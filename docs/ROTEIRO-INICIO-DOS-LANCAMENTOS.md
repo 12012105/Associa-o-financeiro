@@ -19,7 +19,7 @@ O vencimento é dia 15 ou o próximo dia útil. O consumo até a 1ª leitura fic
 ## Etapa 2: abrir o mês
 Quem faz: administrador ou tesoureiro.
 - [ ] Menu **Fechamento do mês**.
-- [ ] No campo do mês, escolher **janeiro de 2027**. **Atenção: ele vem preenchido com janeiro de 2026. Troque o ano.** Depois de aberto, não dá para desfazer pela tela, e os meses seguem em ordem.
+- [ ] No campo do mês, escolher **janeiro de 2027**. Confira o mês e o ano antes de confirmar. Depois de aberto, não dá para desfazer pela tela, e os meses seguem em ordem.
 - [ ] Tocar em **Abrir competência**.
 
 Um aviso pedindo os valores de mensalidade e água é normal nesta fase.
@@ -31,7 +31,7 @@ Quem faz: administrador ou operador de leituras. O tesoureiro não lança.
 - [ ] Conferir a lista com as anotações.
 
 **Como digitar:**
-- **Sem ponto de milhar:** `123456`, nunca `123.456`, que o sistema entende como 123 vírgula 456.
+- **Sem ponto de milhar:** `123456`, nunca `123.456`. Com ponto, o sistema recusa e avisa.
 - **Água sempre em litros.** Se o relógio mostra m³, multiplique por 1.000: 123 m³ = `123000`.
 - **Energia em kWh**, como aparece no medidor.
 
@@ -50,6 +50,7 @@ Quem faz: administrador.
 Quem faz: administrador ou tesoureiro. Para cobrar em janeiro, feche antes do dia 15.
 - [ ] **Fechamento do mês:** conferir a prévia, terreno por terreno.
 - [ ] Tocar em **Fechar e gerar cobranças**. **Depois disso, o mês não muda mais.**
+- [ ] Avisar o grupo: a mesma tela mostra a mensagem pronta para o WhatsApp. **Só depois de fechar o mês o proprietário vê a cobrança**, e o sistema não avisa sozinho.
 
 Fechar cobra a mensalidade de todos os marcados em janeiro. Se a mensalidade só deve começar em fevereiro, marque os terrenos a partir de fevereiro. Fevereiro só abre depois que janeiro for fechado.
 
@@ -66,9 +67,3 @@ Fechar cobra a mensalidade de todos os marcados em janeiro. Se a mensalidade só
 4. Confirmar os pagamentos em **Pagamentos** e lançar as **Despesas**.
 
 O backup roda sozinho toda madrugada. Depois de fechar o mês, vale rodar um backup manual no GitHub.
-
-## Correções prontas, ainda só no ambiente de testes
-- O mês já vem sugerido certo (janeiro de 2027), com aviso para conferir o ano.
-- Leitura digitada com ponto é recusada com aviso, em vez de virar um número errado.
-
-Enquanto não forem para o sistema oficial, valem os cuidados das etapas 2 e 3.
