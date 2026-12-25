@@ -1,4 +1,4 @@
--- 0026: o coproprietário vê o próprio terreno no portal (antes, só o proprietário principal via).
+-- 0026 (aplicada nos bancos de testes e oficial em 25/12/2026): o coproprietário vê o próprio terreno no portal (antes, só o principal via).
 -- Vale só para vínculo atual. Quem já saiu do terreno e os demais proprietários continuam sem ver.
 alter policy lots_select on public.lots using (
   (select public.app_is_staff())
