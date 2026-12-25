@@ -71,3 +71,9 @@ No ensaio do commit `a219473`, um dos testes nem começou: a porta 55322 já est
 
 ## Primeira execução com o banco de testes na nuvem (24/12/2026, 21:56)
 A conexão e a exportação funcionaram; a restauração de conferência falhou e nada foi enviado ao Drive. Causa: a tabela `storage.buckets` da nuvem tem três colunas que o banco descartável ainda não tem. Correção: colunas de `auth` e `storage` vazias em todas as linhas deixam de ser exigidas no destino. Se uma coluna nova tiver conteúdo, o backup falha e diz qual é, para nada se perder em silêncio. O ensaio passou a imitar a nuvem nesse ponto.
+
+## Backup ativado (24/12/2026, 23:08)
+- **Banco de testes:** aprovado e enviado ao Drive. Simulado de restauração a partir do Drive aprovado, com a chave de emergência. A chave principal ainda não foi testada.
+- **Client secret do Google** trocado e o antigo desativado; o backup passou só com o novo.
+- **Banco oficial:** ligado pelo responsável (`BACKUP_AMBIENTE=producao`). Primeira cópia `estancia_20261225T020718Z_diario_e2c0df77` aprovada: restaurada num banco descartável, idêntica à origem, criptografada, enviada ao Drive e relida.
+- **Pendências:** segunda cópia independente (R2 ou pendrive mensal), teste da chave principal e simulado com a cópia do banco oficial, que depende de nova autorização.
