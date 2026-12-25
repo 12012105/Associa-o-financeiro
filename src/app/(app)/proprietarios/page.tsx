@@ -22,6 +22,7 @@ export default async function Proprietarios({ searchParams }: { searchParams: Pr
     .order("full_name");
   if (q) consulta = consulta.ilike("full_name", `%${q}%`);
   const { data, error } = await consulta;
+  const rapidos = new Map((perfil.role === "auditor" ? [] : ((await supabase.rpc("situacao_acesso_rapido")).data ?? []) as { owner_id: string; travado: boolean }[]).map((x) => [x.owner_id, x.travado]));
   const donos = (data ?? []) as unknown as Dono[];
   const verContatos = perfil.role === "admin" || perfil.role === "treasurer";
   const admin = perfil.role === "admin";
@@ -44,12 +45,13 @@ export default async function Proprietarios({ searchParams }: { searchParams: Pr
           ...(admin ? [{ titulo: "" }] : []),
         ]}
         linhas={donos.map((d) => [
-          <span key="n"><b>{d.full_name}</b>{admin ? <><br /><Link href={`/proprietarios/${d.id}`} style={{ color: "var(--brand)", fontSize: 13 }}>Corrigir dados</Link></> : null}</span>,
+          <span key="n"><b>{d.full_name}</b>{admin ? <><br /><Link href={`/proprietarios/${d.id}`} style={{ color: "var(--brand)", fontSize: 13 }}>Dados e acesso rápido</Link></> : null}</span>,
           d.lot_owners.filter((l) => !l.valid_to).map((l) => l.lots?.code).filter(Boolean).join(", ") || <span key="s" className="mute">nenhum</span>,
           ...(verContatos ? [<span key="c" className="mute">{[d.owner_contacts?.email, telefoneBR(d.owner_contacts?.phone)].filter(Boolean).join(" · ") || "—"}</span>] : []),
           <span key="p">
             <Pill situacao={d.portal_status} />
             {!d.profile_id && d.portal_status === "liberado" ? <><br /><span className="mute">sem usuário vinculado</span></> : null}
+            {rapidos.has(d.id) ? <><br /><span className="mute">{rapidos.get(d.id) ? "acesso rápido travado" : "acesso rápido"}</span></> : null}
           </span>,
           ...(admin
             ? [

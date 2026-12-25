@@ -148,3 +148,16 @@ dialog.guia svg { display: inline-block; vertical-align: middle; color: var(--br
 .regras-senha { list-style: none; padding: 0; margin: 8px 0 0; font-size: 14px; color: var(--muted); display: grid; gap: 2px; }
 .regras-senha .ok { color: var(--ok); font-weight: 600; }
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Acesso rápido: campos grandes e cartão para entregar */
+.rapido input:not([type="hidden"]) { font-size: 24px; padding: 14px; text-align: center; letter-spacing: 2px; font-weight: 600; }
+.cartao-acesso { border: 2px dashed var(--brand); border-radius: 12px; padding: 16px; margin: 12px 0; max-width: 360px; background: #fff; color: var(--ink); }
+.cartao-acesso dl { display: flex; gap: 12px; margin: 8px 0; }
+.cartao-acesso dl div { flex: 1; background: var(--soft); border-radius: 10px; padding: 8px; text-align: center; }
+.cartao-acesso dt { font-size: 13px; color: var(--muted); }
+.cartao-acesso dd { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: 2px; }
+@media print {
+  body:has(.cartao-acesso) * { visibility: hidden; }
+  body:has(.cartao-acesso) .cartao-acesso, body:has(.cartao-acesso) .cartao-acesso * { visibility: visible !important; }
+  .cartao-acesso { position: absolute; top: 0; left: 0; print-color-adjust: exact; }
+}

@@ -23,6 +23,7 @@ export default async function PaginaLogin({
         {ok === "senha" ? <div className="note okmsg" role="status" style={{ marginBottom: 12 }}>Senha alterada. Entre com a senha nova.</div> : null}
         {motivo === "tempo" ? <div className="note warn" role="status" style={{ marginBottom: 12 }}>Por segurança, digite a senha de novo: o sistema ficou 30 minutos sem uso.</div> : null}
         <FormularioLogin erroInicial={erroInicial} />
+        <Link href="/acesso-rapido" className="btn sec" style={{ width: "100%", marginTop: 12, textAlign: "center" }}>Entrar com lote e PIN</Link>
         <p style={{ textAlign: "center", marginTop: 16 }}>
           <Link href="/cadastro" style={{ color: "var(--brand)" }}>
             Sou proprietário e ainda não tenho acesso

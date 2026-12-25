@@ -44,7 +44,7 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const caminho = request.nextUrl.pathname;
-  const paginaPublica = ["/login", "/cadastro", "/esqueci-senha", "/nova-senha", "/confirmar", "/privacidade"].includes(caminho);
+  const paginaPublica = ["/login", "/cadastro", "/esqueci-senha", "/nova-senha", "/confirmar", "/privacidade", "/acesso-rapido"].includes(caminho);
 
   const redirecionar = (destino: string, busca = "") => {
     const alvo = request.nextUrl.clone();
@@ -68,7 +68,7 @@ export async function middleware(request: NextRequest) {
     return r;
   };
   if (!user && uso) resposta.cookies.delete(COOKIE_USO);
-  if (user && uso && Date.now() - uso > LIMITE_SEM_USO && (!paginaPublica || caminho === "/login")) {
+  if (user && uso && Date.now() - uso > LIMITE_SEM_USO && (!paginaPublica || caminho === "/login" || caminho === "/acesso-rapido")) {
     await supabase.auth.signOut({ scope: "local" });
     resposta.cookies.delete(COOKIE_USO);
     return caminho === "/api/uso" ? naoAutorizado() : redirecionar("/login", "?motivo=tempo");
@@ -79,7 +79,7 @@ export async function middleware(request: NextRequest) {
   }
 
   if (!user && !paginaPublica) return redirecionar("/login");
-  if (user && caminho === "/login") return redirecionar("/painel");
+  if (user && (caminho === "/login" || caminho === "/acesso-rapido")) return redirecionar("/painel");
 
   return resposta;
 }

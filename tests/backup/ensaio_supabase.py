@@ -52,6 +52,18 @@ def detalhe():  # os dados são fictícios: aqui pode abrir o registro criptogra
     for p in sorted((W / "drive").rglob("*_detalhes.log.age"))[-1:]:
         return subprocess.run(["age", "-d", "-i", str(W / "principal"), str(p)], capture_output=True, text=True).stdout[-2500:]
     return ""
+# Acesso rápido (0024) com o login de verdade: conta sem senha, sessão aberta só pelo servidor, e desligar corta na hora.
+em = "rapido-00000000@acesso.estanciadalagoa.vercel.app"; s, t = http("POST", A["API_URL"] + "/auth/v1/admin/users", A["SERVICE_ROLE_KEY"], {"email": em, "email_confirm": True, "user_metadata": {"full_name": "Dona Ficticia"}}); ru = json.loads(t).get("id", "") if s < 300 else ""
+ok("acesso rápido: conta interna criada", s < 300, t)
+dono = sql(A["DB_URL"], "with o as (insert into public.owners (full_name) values ('Dona Ficticia Rapida') returning id), l as (insert into public.lots (code, owner_id, owner_since) select 'RAP1', id, '2000-01-01' from o returning id) insert into public.lot_owners (lot_id, owner_id, valid_from) select l.id, o.id, '2000-01-01' from l, o returning owner_id")[0][0]
+def adm(q, *a):
+    with psycopg.connect(A["DB_URL"]) as c: c.execute("select set_config('request.jwt.claims', %s, true)", (json.dumps({"sub": "00000000-0000-4000-8000-00000000000a", "role": "authenticated"}),)); c.execute("set local role authenticated"); c.execute(q, a)
+adm("select public.criar_acesso_rapido(%s, %s, %s, '{}', 'ensaio')", dono, ru, "1" * 64); R = lambda n, b: http("POST", A["API_URL"] + "/rest/v1/rpc/" + n, A["SERVICE_ROLE_KEY"], b)
+s, t = R("acesso_rapido_candidatos", {"p_lote": "rap 1"}); s2, t2 = R("acesso_rapido_entrar", {"p_lote": "rap 1", "p_hmacs": {str(dono): "1" * 64}}); ok("acesso rápido: servidor confere o PIN", json.loads(t) == [str(dono)] and json.loads(t2) == {"situacao": "ok", "email": em}, (t, t2))
+s, t = http("POST", A["API_URL"] + "/rest/v1/rpc/acesso_rapido_entrar", A["ANON_KEY"], {"p_lote": "RAP1", "p_hmacs": {}}); ok("acesso rápido: visitante não chama o banco direto", s in (401, 403, 404), (s, t))
+s, t = http("POST", A["API_URL"] + "/auth/v1/admin/generate_link", A["SERVICE_ROLE_KEY"], {"type": "magiclink", "email": em}); s2, t2 = http("POST", A["API_URL"] + "/auth/v1/verify", A["ANON_KEY"], {"type": "magiclink", "token_hash": json.loads(t).get("hashed_token")}); tk = json.loads(t2).get("access_token"); ok("acesso rápido: sessão aberta", s < 300 and s2 < 300 and tk, (t[:300], t2[:300]))
+v = lambda: [x["full_name"] for x in json.loads(http("GET", A["API_URL"] + "/rest/v1/owners?select=full_name", A["ANON_KEY"], token=tk)[1])]; antes = v(); adm("select public.desligar_acesso_rapido(%s, 'ensaio')", dono); ok("acesso rápido: vê só o próprio cadastro e, desligado, nada", antes == ["Dona Ficticia Rapida"] and v() == [], antes)
+
 # O Supabase da nuvem costuma estar mais novo que o banco descartável e já vem com as permissões padrão retiradas. Imita isso na origem.
 nuvem = A["DB_URL"].replace("//postgres:", "//supabase_admin:")
 print("colunas de storage.buckets aqui:", [x[0] for x in sql(nuvem, "select attname::text from pg_attribute where attrelid = 'storage.buckets'::regclass and attnum > 0 and not attisdropped order by 1")])

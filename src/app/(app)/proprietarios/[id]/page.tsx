@@ -4,13 +4,14 @@ import { exigirPapel } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { BotaoEnviar } from "@/components/BotaoEnviar";
 import { Cabecalho, Pill, Retorno } from "@/components/ui";
-import { telefoneBR } from "@/lib/formato";
+import { dataHoraBR, telefoneBR } from "@/lib/formato";
 import { corrigirProprietario } from "../actions";
+import { AcessoRapido } from "./AcessoRapido";
 
 type Dono = {
-  id: string; full_name: string; portal_status: string;
+  id: string; full_name: string; portal_status: string; profile_id: string | null;
   owner_contacts: { email: string | null; phone: string | null } | null;
-  lot_owners: { valid_to: string | null; lots: { id: string; code: string } | null }[];
+  lot_owners: { valid_to: string | null; lots: { id: string; code: string; active: boolean } | null }[];
 };
 
 export default async function CorrigirProprietario({
@@ -27,16 +28,19 @@ export default async function CorrigirProprietario({
   const supabase = await createClient();
   const { data } = await supabase
     .from("owners")
-    .select("id, full_name, portal_status, owner_contacts(email, phone), lot_owners(valid_to, lots(id, code))")
+    .select("id, full_name, portal_status, profile_id, owner_contacts(email, phone), lot_owners(valid_to, lots(id, code, active))")
     .eq("id", id)
     .maybeSingle();
   if (!data) notFound();
   const d = data as unknown as Dono;
   const terrenos = d.lot_owners.filter((l) => !l.valid_to && l.lots);
 
+  const r = await supabase.rpc("situacao_acesso_rapido");
+  const rapido = ((r.data ?? []) as { owner_id: string; travado: boolean; ultimo_em: string | null }[]).find((x) => x.owner_id === d.id);
+
   return (
     <div>
-      <Cabecalho titulo={d.full_name} subtitulo="Corrigir nome e contatos" acao={<Link href="/proprietarios" className="btn sec sm">Voltar</Link>} />
+      <Cabecalho titulo={d.full_name} subtitulo="Dados, contatos e acesso rápido" acao={<Link href="/proprietarios" className="btn sec sm">Voltar</Link>} />
       <Retorno ok={ok} erro={erro} />
       <div className="card">
         <p className="mute">
@@ -74,6 +78,14 @@ export default async function CorrigirProprietario({
         Use só para corrigir os dados da mesma pessoa. Se o terreno foi vendido, abra o terreno e use a troca de proprietário.
         O e-mail daqui é o de contato: o e-mail de entrada no portal não muda.
       </div>
+      <div className="gap" />
+      <AcessoRapido
+        owner={d.id}
+        nome={d.full_name}
+        lotes={terrenos.filter((l) => l.lots!.active).map((l) => l.lots!.code)}
+        situacao={rapido ? (rapido.travado ? "travado" : "ativo") : d.profile_id ? "normal" : "sem"}
+        ultimo={rapido?.ultimo_em ? dataHoraBR(rapido.ultimo_em) : null}
+      />
     </div>
   );
 }

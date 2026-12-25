@@ -25,7 +25,7 @@ export default function Privacidade() {
           <li><b>Proprietários:</b> nome, telefone, e-mail e terrenos.</li>
           <li><b>CPF:</b> pedido só no cadastro de acesso, para conferir a identidade. O número completo não fica guardado: gravamos um código que não permite ler o CPF e os 4 últimos dígitos.</li>
           <li><b>Movimentação:</b> leituras de água e energia, cobranças, pagamentos informados e a situação de cada um.</li>
-          <li><b>Acesso:</b> e-mail de login, senha embaralhada (ninguém consegue lê-la) e o registro de quem fez cada operação, com data e hora.</li>
+          <li><b>Acesso:</b> e-mail de login, senha embaralhada (ninguém consegue lê-la) (ou lote e PIN, também embaralhado, para quem usa o acesso rápido) e o registro de quem fez cada operação, com data e hora.</li>
         </ul>
 
         <h2 style={{ fontSize: 18, marginTop: 20 }}>Para que usamos</h2>
