@@ -32,3 +32,10 @@ Na Vercel, promover a publicação anterior (`3239727`). O banco novo mantém as
 
 ## Endereço oficial (23/12/2026)
 A pedido do usuário, o domínio `estanciadalagoa.vercel.app` foi adicionado ao projeto na Vercel e já abre o sistema oficial. O endereço anterior continua funcionando. O nome do projeto não mudou, para não alterar os endereços de Preview. Usar o endereço novo no Turnstile e no "Site URL" do Supabase principal. Quem estava logado no endereço antigo precisa entrar de novo no novo.
+
+## Aplicativo e cadastro dos proprietários no oficial (25/12/2026)
+- **Aplicativo instalável** publicado (`9952108`), sem mudança no banco.
+- **Cadastro público e "Esqueci minha senha" ligados.** Cloudflare Turnstile, `CPF_HMAC_KEY` e SMTP do Gmail configurados pelo responsável.
+- **Primeiro cadastro real** recebido, com e-mail confirmado, aprovado e vinculado a um proprietário.
+- **Achado:** a primeira confirmação levou a `localhost:3000`, porque o Site URL e os modelos de e-mail ainda eram os padrões do Supabase. O responsável informou a correção.
+- **A conferir antes de divulgar:** link do "Esqueci minha senha" com os modelos novos; chave do CPF do papel igual à do sistema; entrada do proprietário aprovado no portal. Os e-mails têm caído no spam.

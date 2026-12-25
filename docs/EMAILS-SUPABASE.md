@@ -40,3 +40,6 @@ Assunto: `Criar nova senha - Associação Estância da Lagoa`
 
 Os links precisam ser exatamente estes: o padrão do Supabase não abre as telas do sistema.
 "Confirm email" continua **ligado** e "Allow new users to sign up" continua **desligado**.
+
+## Sistema oficial
+Mesma configuração no projeto oficial, com **Site URL** `https://estanciadalagoa.vercel.app`. Depois de salvar, atualize a página para confirmar: com o Site URL padrão (`http://localhost:3000`), o link do e-mail não abre.
