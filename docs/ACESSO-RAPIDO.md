@@ -1,6 +1,6 @@
 # Acesso rápido: lote e PIN
 
-**25/12/2026.** Para proprietários com dificuldade com e-mail e senha. Pronto na `etapa2-telas`; a migração 0024 ainda **não** foi aplicada em nenhum banco da nuvem.
+**25/12/2026.** Para proprietários com dificuldade com e-mail e senha. Pronto na `etapa2-telas`; a migração 0024 está aplicada **só no banco de testes**.
 
 ## Como usar (administrador)
 1. **Proprietários › Dados e acesso rápido.**
