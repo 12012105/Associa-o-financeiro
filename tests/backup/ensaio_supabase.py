@@ -21,7 +21,7 @@ def http(m, url, chave, corpo=None, token=None, tipo="application/json", extra=N
 def sql(u, q, *a):
     with psycopg.connect(u, autocommit=True) as c: r = c.execute(q, a or None); return r.fetchall() if r.description else None
 
-A = sobe("origem", 57322); senhas = {k: secrets.token_urlsafe(18) for k in "abc"}
+A = sobe("origem", 17322); senhas = {k: secrets.token_urlsafe(18) for k in "abc"}
 E = {"a": "adm.ficticio@exemplo.invalid", "b": "tes.ficticio@exemplo.invalid", "c": "dono.ficticio@exemplo.invalid"}
 def arquivo(u, p):
     r = subprocess.run(["psql", "-Xq", "-1", "-v", "ON_ERROR_STOP=1", "-f", str(p), u], capture_output=True, text=True)
@@ -56,7 +56,7 @@ prog = [sys.executable, str(REPO / "backup/estancia_backup.py")]
 t0 = time.time(); r = subprocess.run([*prog, "executar", "--tipo", "diario", "--ambiente", "testes"], env=env, capture_output=True, text=True)
 ok("backup de um Supabase real, com restauração conferida", r.returncode == 0, r.stdout + r.stderr[-300:] + detalhe()); print(f"tempo do backup: {time.time() - t0:.0f} s")
 if r.returncode: sys.exit(1)
-B = sobe("isolado", 58322)
+B = sobe("isolado", 18322)
 env2 = {**env, "RESTAURA_DB_URL": B["DB_URL"], "RESTAURA_SUPABASE_URL": B["API_URL"], "RESTAURA_SUPABASE_SERVICE_KEY": B["SERVICE_ROLE_KEY"]}
 t0 = time.time(); r = subprocess.run([*prog, "restaurar", "--ambiente", "testes", "--de", "drive", "--chave", str(W / "emergencia"), "--confirmo", "BANCO-ISOLADO"], env=env2, capture_output=True, text=True)
 ok("restauração em Supabase novo, com a chave de emergência", r.returncode == 0, r.stdout + r.stderr[-300:] + detalhe()); print(f"tempo da restauração: {time.time() - t0:.0f} s")

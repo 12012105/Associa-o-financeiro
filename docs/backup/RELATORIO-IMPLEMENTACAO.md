@@ -65,3 +65,6 @@ Em Supabase novo, a partir da cópia "Drive" e com a chave de emergência: regis
 
 ## Página de privacidade (24/12/2026)
 Para publicar o aplicativo que envia a cópia ao Google Drive, o Google pede uma página inicial e uma política de privacidade públicas. Criada `/privacidade`, aberta sem login, com link no login e no cadastro. Teste: `tests/paginas_publicas.py` (7 de 7, Supabase simulado). O texto ainda deve ser revisado pela associação. Fora da `main` e da produção até autorização.
+
+## Correção das portas do banco descartável (24/12/2026)
+No ensaio do commit `a219473`, um dos testes nem começou: a porta 55322 já estava ocupada na máquina do GitHub. Ela ficava na faixa que o Linux usa ao acaso (32768 a 60999), então o backup diário poderia falhar de vez em quando. As portas passaram para 15322, 16322, 17322 e 18322.

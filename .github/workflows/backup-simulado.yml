@@ -27,7 +27,7 @@ jobs:
       - uses: ./.github/actions/backup
       - name: Supabase isolado
         run: |
-          bash backup/banco_descartavel.sh "$RUNNER_TEMP/isolado" 56322 completo > "$RUNNER_TEMP/isolado.env"
+          bash backup/banco_descartavel.sh "$RUNNER_TEMP/isolado" 16322 completo > "$RUNNER_TEMP/isolado.env"
           { sed -n 's/^DB_URL=\(.*\)$/RESTAURA_DB_URL=\1?sslmode=disable/p; s/^API_URL=/RESTAURA_SUPABASE_URL=/p; s/^SERVICE_ROLE_KEY=/RESTAURA_SUPABASE_SERVICE_KEY=/p' "$RUNNER_TEMP/isolado.env"; } >> "$GITHUB_ENV"
       - name: Restaurar e conferir
         env:

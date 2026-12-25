@@ -16,4 +16,4 @@ runs:
         "$RUNNER_TEMP/py/bin/pip" install -q "psycopg[binary]==3.3.11"
         echo "$RUNNER_TEMP/py/bin" >> "$GITHUB_PATH"
     - shell: bash
-      run: bash backup/banco_descartavel.sh "$RUNNER_TEMP/verifica" 55322 bd >> "$GITHUB_ENV"
+      run: bash backup/banco_descartavel.sh "$RUNNER_TEMP/verifica" 15322 bd >> "$GITHUB_ENV"
