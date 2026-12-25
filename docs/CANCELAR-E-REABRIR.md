@@ -1,6 +1,6 @@
 # Cancelar cobrança e reabrir o mês
 
-Regras aprovadas pelo responsável em 25/12/2026. Só o administrador, sempre com justificativa.
+Regras aprovadas pelo responsável em 25/12/2026. Só o administrador, sempre com justificativa. **Publicado no sistema oficial em 25/12/2026** (`4f31f25`), com a migração 0025 nos bancos de testes e oficial. Junto foi a mensagem para o grupo do WhatsApp.
 
 | | Cancelar cobrança (tela Cobranças) | Reabrir o mês (tela Fechamento do mês) |
 |---|---|---|

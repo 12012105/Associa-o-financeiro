@@ -49,7 +49,7 @@ Quem faz: administrador.
 ## Etapa 5: fechar janeiro
 Quem faz: administrador ou tesoureiro. Para cobrar em janeiro, feche antes do dia 15.
 - [ ] **Fechamento do mês:** conferir a prévia, terreno por terreno.
-- [ ] Tocar em **Fechar e gerar cobranças**. **Depois disso, o mês não muda mais.**
+- [ ] Tocar em **Fechar e gerar cobranças**. Se achar erro depois, o administrador usa **Reabrir o mês** nesta mesma tela, antes de abrir o mês seguinte. Para tirar só algumas cobranças, usa **Cobranças**.
 - [ ] Avisar o grupo: a mesma tela mostra a mensagem pronta para o WhatsApp. **Só depois de fechar o mês o proprietário vê a cobrança**, e o sistema não avisa sozinho.
 
 Fechar cobra a mensalidade de todos os marcados em janeiro. Se a mensalidade só deve começar em fevereiro, marque os terrenos a partir de fevereiro. Fevereiro só abre depois que janeiro for fechado.
