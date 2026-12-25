@@ -72,6 +72,8 @@ const ROTULOS: Record<string, string> = {
   aberta: "Em aberto",
   aguardando: "Aguardando conferência",
   quitada: "Quitada",
+  cancelada: "Cancelada",
+  em_revisao: "Em revisão",
   vencida: "Vencida",
   confirmado: "Confirmado",
   rejeitado: "Rejeitado",

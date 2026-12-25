@@ -1,6 +1,6 @@
 import { Aviso, Cabecalho, Kpi, SituacaoCobranca, Tabela } from "@/components/ui";
 import { SeletorProprietario } from "@/components/SeletorProprietario";
-import { cobrancasDoDono, donoDoPortal } from "@/lib/portal";
+import { cobrancasDoDono, donoDoPortal, emRevisao } from "@/lib/portal";
 import { brl, dataBR, hojeISO, mesCurto, rotulo, somar } from "@/lib/formato";
 
 export default async function PortalPendencias({ searchParams }: { searchParams: Promise<{ proprietario?: string }> }) {
@@ -9,7 +9,7 @@ export default async function PortalPendencias({ searchParams }: { searchParams:
   if (!dono) return <Aviso tipo="warn">Nenhum proprietário para exibir.</Aviso>;
   const hoje = hojeISO();
   const pend = (await cobrancasDoDono(supabase, dono.id)).filter((c) => c.situacao !== "quitada").sort((a, b) => a.vencimento.localeCompare(b.vencimento));
-  const vencidas = pend.filter((c) => c.situacao === "aberta" && c.vencimento < hoje);
+  const vencidas = pend.filter((c) => c.situacao === "aberta" && !emRevisao(c) && c.vencimento < hoje);
   const dias = (v: string) => Math.max(0, Math.round((Date.parse(hoje) - Date.parse(v)) / 86400000));
   return (
     <div>
@@ -23,8 +23,8 @@ export default async function PortalPendencias({ searchParams }: { searchParams:
       <Tabela
         colunas={[{ titulo: "Mês" }, { titulo: "Terreno" }, { titulo: "Item" }, { titulo: "Vence" }, { titulo: "Dias de atraso", direita: true, ocultarNoCelular: true }, { titulo: "Valor", direita: true }, { titulo: "Situação" }]}
         linhas={pend.map((c) => [mesCurto(c.competencias?.ref), c.codigo_terreno, rotulo(c.tipo), dataBR(c.vencimento),
-          c.situacao === "aberta" && c.vencimento < hoje ? dias(c.vencimento) : "—", brl(c.valor),
-          <SituacaoCobranca key="s" situacao={c.situacao} vencimento={c.vencimento} />])}
+          c.situacao === "aberta" && !emRevisao(c) && c.vencimento < hoje ? dias(c.vencimento) : "—", brl(c.valor),
+          <SituacaoCobranca key="s" situacao={c.situacao} vencimento={c.vencimento} revisao={emRevisao(c)} />])}
         vazio="Nenhuma pendência. Tudo em dia!"
       />
     </div>

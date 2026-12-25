@@ -1,6 +1,6 @@
 import { Aviso, Cabecalho, Tabela } from "@/components/ui";
 import { SeletorProprietario } from "@/components/SeletorProprietario";
-import { cobrancasDoDono, donoDoPortal } from "@/lib/portal";
+import { cobrancasDoDono, donoDoPortal, emRevisao } from "@/lib/portal";
 import { brl, hojeISO, somar } from "@/lib/formato";
 
 export default async function PortalSituacao({ searchParams }: { searchParams: Promise<{ proprietario?: string }> }) {
@@ -18,7 +18,7 @@ export default async function PortalSituacao({ searchParams }: { searchParams: P
         colunas={[{ titulo: "Terreno" }, { titulo: "Em aberto", direita: true }, { titulo: "Vencido", direita: true }, { titulo: "Quitado", direita: true, ocultarNoCelular: true }, { titulo: "Situação" }]}
         linhas={codigos.map((cod) => {
           const l = todas.filter((c) => c.codigo_terreno === cod);
-          const venc = l.filter((c) => c.situacao === "aberta" && c.vencimento < hoje);
+          const venc = l.filter((c) => c.situacao === "aberta" && !emRevisao(c) && c.vencimento < hoje);
           return [<b key="c">{cod}</b>, brl(somar(l.filter((c) => c.situacao !== "quitada").map((c) => c.valor))), brl(somar(venc.map((c) => c.valor))),
             brl(somar(l.filter((c) => c.situacao === "quitada").map((c) => c.valor))), <span key="s" className={`pill ${venc.length ? "bad" : "ok"}`}>{venc.length ? "Com atraso" : "Em dia"}</span>];
         })}

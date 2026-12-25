@@ -39,12 +39,12 @@ Cada seção traz as regras consolidadas. Marquei **[APROVADA]** o que você já
 ## 4. Cobranças e valores
 - **[APROVADA]** Mensalidade R$ 35. Água: R$ 60 até 10.000 L, mais R$ 8 por 1.000 L iniciados acima, sem proporcional. Energia: kWh × tarifa informada (hoje R$ 1,13935192), com histórico de vigência.
 - **[APROVADA]** Sem medidor, não há cobrança automática daquele item. Sem multa nem juros. O sistema acompanha os dias em atraso, e o valor original permanece.
-- **[APROVADA]** Cobranças do mês M usam as leituras de M-1. Vencimento no dia 15, ou no próximo dia útil. Cobrança fechada não muda.
+- **[APROVADA]** Cobranças do mês M usam as leituras de M-1. Vencimento no dia 15, ou no próximo dia útil. Cobrança fechada só muda por cancelamento ou reabertura do mês.
 - **[PADRÃO]** Mensalidade do mês M vence no dia 15 de M, junto com água e energia.
 - **[PADRÃO]** Uma cobrança por tipo (mensalidade, água, energia), agrupadas por terreno e mês na tela. Cada uma é confirmada individualmente.
 - **[PADRÃO]** Arredondamento a 2 casas, meio para cima, uma vez por cobrança.
 - **[PADRÃO]** Alterações de valor só valem a partir de competência em aberto ou futura. O administrador edita mensalidade e água. O tesoureiro informa a tarifa de energia. Tudo audita.
-- **[PADRÃO]** Correção depois de fechar: o administrador lança um ajuste, com justificativa, como linha na próxima cobrança do mesmo tipo.
+- **[APROVADA em 25/12/2026]** Correção depois de fechar: o administrador cancela uma ou várias cobranças, ou reabre o último mês fechado, sempre com justificativa. Nada é apagado. Detalhes em `CANCELAR-E-REABRIR.md`. Substitui a regra anterior de ajuste na próxima cobrança.
 
 ## 5. Leituras
 - **[APROVADA]** Uma leitura por medidor por mês. Data, hora e autor automáticos. A primeira leitura é só referência. Leitura menor que a anterior é recusada. Falta de leitura fica pendente, nunca inventada, e o tesoureiro é avisado.

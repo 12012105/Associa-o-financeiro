@@ -8,7 +8,7 @@ select coalesce(string_agg(x, ' ' order by x), '-') from (select to_char(d.data,
 -- @@ saldo calculado
 select coalesce((select sum(valor) from public.cobrancas where situacao = 'quitada'), 0) - coalesce((select sum(valor) from public.despesas where status = 'aprovada'), 0)
 -- @@ total em aberto
-select coalesce(sum(valor), 0) from public.cobrancas where situacao <> 'quitada'
+select coalesce(sum(valor), 0) from public.cobrancas where situacao::text not in ('quitada', 'cancelada')
 -- @@ leituras e correções
 select (select count(*) || ':' || coalesce(sum(valor), 0) from public.leituras) || ' ' || (select count(*) from public.leitura_correcoes)
 -- @@ usuários por função e situação
@@ -22,7 +22,7 @@ select count(*) from (select user_id u from public.audit_log union select criada
 -- @@ zero: perfil sem usuário
 select count(*) from public.profiles p where not exists (select 1 from auth.users u where u.id = p.id)
 -- @@ zero: cobrança repetida
-select count(*) from (select 1 from public.cobrancas group by lot_id, competencia_id, tipo having count(*) > 1) z
+select count(*) from (select 1 from public.cobrancas where situacao::text <> 'cancelada' group by lot_id, competencia_id, tipo having count(*) > 1) z
 -- @@ zero: cobrança sem responsável
 select count(*) from public.cobrancas c where not exists (select 1 from public.cobranca_responsaveis r where r.cobranca_id = c.id)
 -- @@ zero: quitada sem um único pagamento confirmado

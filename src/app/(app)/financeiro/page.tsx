@@ -11,7 +11,7 @@ export default async function Financeiro() {
   await exigirPapel(PAPEIS_EQUIPE);
   const supabase = await createClient();
   const [c, d] = await Promise.all([
-    supabase.from("cobrancas").select("valor, tipo, situacao, competencias(ref)").limit(5000),
+    supabase.from("cobrancas").select("valor, tipo, situacao, competencias(ref)").is("cancelada_em", null).limit(5000),
     supabase.from("despesas").select("valor, data").eq("status", "aprovada").limit(5000),
   ]);
   const cobrancas = (c.data ?? []) as unknown as Cob[];

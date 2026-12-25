@@ -23,7 +23,7 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
   const r = TIPOS.some((t) => t[0] === sp.r) ? sp.r! : "mensal";
   const supabase = await createClient();
   const [c, d, o] = await Promise.all([
-    supabase.from("cobrancas").select("codigo_terreno, tipo, valor, vencimento, situacao, competencias(ref), cobranca_responsaveis(owner_id, owners(full_name))").order("vencimento").limit(5000),
+    supabase.from("cobrancas").select("codigo_terreno, tipo, valor, vencimento, situacao, competencias(ref), cobranca_responsaveis(owner_id, owners(full_name))").is("cancelada_em", null).order("vencimento").limit(5000),
     supabase.from("despesas").select("data, descricao, valor, despesa_categorias(nome)").eq("status", "aprovada").order("data").limit(5000),
     supabase.from("owners").select("id, full_name").order("full_name"),
   ]);
@@ -118,7 +118,7 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
   return (
     <div>
       <div className="noprint">
-        <Cabecalho titulo="Relatórios" subtitulo="Somente despesas aprovadas e pagamentos confirmados entram nos totais." acao={<Imprimir />} />
+        <Cabecalho titulo="Relatórios" subtitulo="Somente despesas aprovadas e pagamentos confirmados entram nos totais. Cobranças canceladas ficam de fora." acao={<Imprimir />} />
         <form method="get" className="tools">
           <select name="r" defaultValue={r} aria-label="Relatório">{TIPOS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
           {r === "mensal" ? <select name="mes" defaultValue={mes} aria-label="Mês">{refs.map((x) => <option key={x} value={x}>{mesAno(x)}</option>)}</select> : null}

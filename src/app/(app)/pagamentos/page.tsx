@@ -43,8 +43,8 @@ export default async function Pagamentos({ searchParams }: { searchParams: Promi
     if (terrenos.some((t) => t.id === terreno)) {
       const { data: ab, error: e2 } = await supabase
         .from("cobrancas")
-        .select("id, tipo, valor, vencimento, competencias(ref), cobranca_responsaveis(owners(full_name))")
-        .eq("lot_id", terreno).eq("situacao", "aberta").order("vencimento");
+        .select("id, tipo, valor, vencimento, competencias!inner(ref, status), cobranca_responsaveis(owners(full_name))")
+        .eq("lot_id", terreno).eq("situacao", "aberta").eq("competencias.status", "fechada").order("vencimento");
       abertas = (ab ?? []) as unknown as Aberta[];
       erroAbertas = erroAbertas || !!e2;
     }
@@ -132,7 +132,7 @@ export default async function Pagamentos({ searchParams }: { searchParams: Promi
                     <input name="justificativa" placeholder="Justificativa (obrigatória)" required aria-label="Justificativa do registro" />
                   </Form>,
                 ])}
-                vazio="Nenhuma cobrança em aberto neste terreno."
+                vazio="Nenhuma cobrança em aberto neste terreno. Mês reaberto só aparece depois de fechado de novo."
               />
             ) : null}
           </div>

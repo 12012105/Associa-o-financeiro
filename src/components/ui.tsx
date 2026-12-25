@@ -9,6 +9,8 @@ const COR: Record<string, string> = {
   aberta: "warn",
   aguardando: "n",
   vencida: "bad",
+  cancelada: "n",
+  em_revisao: "warn",
   confirmado: "ok",
   rejeitado: "bad",
   desfeito: "n",
@@ -26,7 +28,9 @@ export function Pill({ situacao }: { situacao: string }) {
 }
 
 // Situação de uma cobrança: "em aberto" passa a "vencida" depois do vencimento.
-export function SituacaoCobranca({ situacao, vencimento }: { situacao: string; vencimento: string }) {
+// Com o mês reaberto, o que ainda não foi pago aparece como "em revisão".
+export function SituacaoCobranca({ situacao, vencimento, revisao }: { situacao: string; vencimento: string; revisao?: boolean }) {
+  if (revisao && situacao === "aberta") return <Pill situacao="em_revisao" />;
   const vencida = situacao === "aberta" && vencimento < hojeISO();
   return <Pill situacao={vencida ? "vencida" : situacao} />;
 }

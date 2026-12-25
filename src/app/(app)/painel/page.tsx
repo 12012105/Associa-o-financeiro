@@ -17,7 +17,7 @@ export default async function Painel({ searchParams }: { searchParams: Promise<{
   const hoje = hojeISO();
 
   const [cob, sol, desp, comp, aud] = await Promise.all([
-    supabase.from("cobrancas").select("valor, situacao, vencimento, competencia_id, competencias(ref)").limit(5000),
+    supabase.from("cobrancas").select("valor, situacao, vencimento, competencia_id, competencias(ref)").is("cancelada_em", null).limit(5000),
     supabase.from("access_requests").select("id", { count: "exact", head: true }).eq("status", "pendente"),
     supabase.from("despesas").select("id", { count: "exact", head: true }).eq("status", "aguardando"),
     supabase.from("competencias").select("ref, status").order("ref", { ascending: false }).limit(1).maybeSingle(),

@@ -87,6 +87,13 @@ if all(tk.values()):
     ok("anônimo não lê nada", sum(ler(x) for x in ("owners", "lots", "cobrancas", "audit_log", "profiles")) == 0)
     tot = sql(B["DB_URL"], "select count(*) from cobrancas")[0][0]; do = sql(B["DB_URL"], "select count(*) from cobranca_responsaveis where owner_id = '00000000-0000-4000-8000-0000000000d1'")[0][0]
     ok("administrador lê todas as cobranças; proprietário só as dele", ler("cobrancas", tk["a"]) == tot and ler("cobrancas", tk["c"]) == do and 0 < do < tot, (tot, do, ler("cobrancas", tk["a"]), ler("cobrancas", tk["c"])))
+    # Cancelamento e reabertura (0025) pela API de verdade, com os mesmos filtros das telas.
+    q = lambda f, t: json.loads(http("GET", f"{api}/rest/v1/cobrancas?select=id,competencia_id,motivo_cancelamento,competencias!inner(ref,status)&{f}", anon, token=t)[1]); rpc = lambda n, b, t: http("POST", f"{api}/rest/v1/rpc/{n}", anon, b, token=t)
+    ab = q("cancelada_em=is.null&situacao=eq.aberta&competencias.status=eq.fechada&competencias.ref=eq.2031-12-01&limit=2", tk["a"]) or q("cancelada_em=is.null&situacao=eq.aberta&competencias.status=eq.fechada&limit=2", tk["a"]); c0 = len(q("cancelada_em=not.is.null", tk["a"])); alvo = {"p_cobrancas": [x["id"] for x in ab], "p_justificativa": "ensaio"}
+    s1, _ = rpc("cancelar_cobrancas", alvo, tk["b"]); s2, t2 = rpc("cancelar_cobrancas", alvo, tk["a"]); s3, _ = rpc("cancelar_cobrancas", alvo, None)
+    ok("cancelar pela API: só o administrador, e as telas separam as canceladas", c0 == 1 and s1 >= 400 and s3 >= 400 and s2 == 200 and len(q("cancelada_em=not.is.null", tk["a"])) == 3, (c0, s1, s2, t2[:200], s3))
+    ult = sql(B["DB_URL"], "select id::text from competencias order by ref desc limit 1")[0][0]; s1, _ = rpc("reabrir_competencia", {"p_comp": ult, "p_justificativa": "ensaio"}, tk["b"]); s2, t2 = rpc("reabrir_competencia", {"p_comp": ult, "p_justificativa": "ensaio"}, tk["a"])
+    ok("reabrir pela API: só o administrador", s1 >= 400 and s2 in (200, 204) and all(x["competencias"]["status"] == "em_preparacao" for x in q(f"competencia_id=eq.{ult}", tk["a"])), (s1, s2, t2[:200]))
     s, _ = http("PATCH", f"{api}/rest/v1/owners?id=eq.00000000-0000-4000-8000-0000000000d1", anon, {"full_name": "X"}, token=tk["b"]); ok("gravação direta continua bloqueada", s >= 400 or sql(B["DB_URL"], "select full_name from owners where id = '00000000-0000-4000-8000-0000000000d1'")[0][0] != "X", s)
     n0 = sql(B["DB_URL"], "select max(id) from audit_log")[0][0]
     s, t = http("POST", api + "/rest/v1/rpc/cadastrar_terreno", anon, {"p_code": "DEPOIS-1", "p_description": "criado no sistema restaurado"}, token=tk["a"]); n1 = sql(B["DB_URL"], "select max(id) from audit_log")[0][0]

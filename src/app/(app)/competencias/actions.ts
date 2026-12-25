@@ -11,6 +11,12 @@ export async function abrirCompetencia(fd: FormData) {
 
 export async function fecharCompetencia(fd: FormData) {
   return executar(fd, "/competencias", "Competência fechada e cobranças geradas.", (s) =>
-    s.rpc("fechar_competencia", { p_comp: texto(fd, "competencia"), p_aceitar_pendencias: fd.get("aceitar") === "on" }),
+    s.rpc("fechar_competencia", { p_comp: texto(fd, "competencia"), p_aceitar_pendencias: fd.get("aceitar") === "on", p_refazer: fd.getAll("refazer").map(String) }),
+  );
+}
+
+export async function reabrirCompetencia(fd: FormData) {
+  return executar(fd, "/competencias", "Mês reaberto. Corrija o que for preciso e feche de novo.", (s) =>
+    s.rpc("reabrir_competencia", { p_comp: texto(fd, "competencia"), p_justificativa: texto(fd, "justificativa") }),
   );
 }
