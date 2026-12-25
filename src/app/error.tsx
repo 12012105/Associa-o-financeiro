@@ -7,8 +7,8 @@ export default function Erro() {
       <div className="card" role="alert">
         <h1 style={{ fontSize: 22 }}>Não foi possível concluir</h1>
         <p>
-          A página pode estar desatualizada. Atualize e tente de novo. Antes de repetir um lançamento, confira se ele já
-          aparece na lista.
+          A internet pode ter falhado ou a página estar desatualizada. <b>Se você estava gravando algo, não sabemos se foi
+          gravado:</b> atualize e confira na lista antes de repetir.
         </p>
         <button type="button" className="btn" onClick={() => window.location.reload()}>Atualizar a página</button>
       </div>

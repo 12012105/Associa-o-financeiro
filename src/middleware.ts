@@ -5,6 +5,7 @@ import {
   type CabecalhosSessao,
   type CookieParaGravar,
 } from "@/lib/supabase/config";
+import { COOKIE_USO, LIMITE_SEM_USO } from "@/lib/uso";
 
 const CABECALHOS_ANTICACHE = ["cache-control", "expires", "pragma"];
 
@@ -45,10 +46,10 @@ export async function middleware(request: NextRequest) {
   const caminho = request.nextUrl.pathname;
   const paginaPublica = ["/login", "/cadastro", "/esqueci-senha", "/nova-senha", "/confirmar", "/privacidade"].includes(caminho);
 
-  const redirecionar = (destino: string) => {
+  const redirecionar = (destino: string, busca = "") => {
     const alvo = request.nextUrl.clone();
     alvo.pathname = destino;
-    alvo.search = "";
+    alvo.search = busca;
     const r = NextResponse.redirect(alvo);
     // Mantém cookies de sessão renovados e cabeçalhos anti-cache.
     resposta.cookies.getAll().forEach((c) => r.cookies.set(c));
@@ -59,6 +60,24 @@ export async function middleware(request: NextRequest) {
     return r;
   };
 
+  // Equipe: 30 minutos sem uso encerram o acesso. A marca só existe para quem vê o financeiro (ver Inatividade.tsx).
+  const uso = Number(request.cookies.get(COOKIE_USO)?.value ?? 0);
+  const naoAutorizado = () => {
+    const r = NextResponse.json({ erro: "acesso encerrado" }, { status: 401 });
+    resposta.cookies.getAll().forEach((c) => r.cookies.set(c));
+    return r;
+  };
+  if (!user && uso) resposta.cookies.delete(COOKIE_USO);
+  if (user && uso && Date.now() - uso > LIMITE_SEM_USO && (!paginaPublica || caminho === "/login")) {
+    await supabase.auth.signOut({ scope: "local" });
+    resposta.cookies.delete(COOKIE_USO);
+    return caminho === "/api/uso" ? naoAutorizado() : redirecionar("/login", "?motivo=tempo");
+  }
+  if (!user && caminho === "/api/uso") return naoAutorizado();
+  if (user && caminho !== "/api/sair" && (caminho === "/api/uso" ? request.method === "POST" : uso > 0)) {
+    resposta.cookies.set(COOKIE_USO, String(Date.now()), { httpOnly: true, sameSite: "lax", secure: request.nextUrl.protocol === "https:", path: "/", maxAge: 400 * 86400 });
+  }
+
   if (!user && !paginaPublica) return redirecionar("/login");
   if (user && caminho === "/login") return redirecionar("/painel");
 
@@ -67,6 +86,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|sw.js|sem-conexao.html|api/versao|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

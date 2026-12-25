@@ -1,6 +1,6 @@
 import { exigirUsuario } from "@/lib/auth";
 import { ambienteDeTestes } from "@/lib/ambiente";
-import { MENU, MENU_PORTAL, ROTULO_PAPEL } from "@/lib/papeis";
+import { MENU, MENU_PORTAL, PAPEIS_EQUIPE, ROTULO_PAPEL } from "@/lib/papeis";
 import { Casca } from "@/components/Casca";
 
 // Todas as telas internas dependem da sessão: nunca são pré-geradas no build.
@@ -20,6 +20,7 @@ export default async function LayoutApp({
       nome={perfil.full_name || perfil.email}
       rotuloPapel={ROTULO_PAPEL[perfil.role]}
       teste={ambienteDeTestes()}
+      pedirSenha={PAPEIS_EQUIPE.some((p) => p === perfil.role)}
       menuAdmin={menuAdmin}
       menuPortal={menuPortal}
     >

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { COOKIE_USO } from "@/lib/uso";
 
 async function encerrarSessao(request: NextRequest, registrar: boolean) {
   const supabase = await createClient();
@@ -13,7 +14,9 @@ async function encerrarSessao(request: NextRequest, registrar: boolean) {
   if (request.nextUrl.searchParams.get("motivo") === "inativo") {
     destino.searchParams.set("erro", "inativo");
   }
-  return NextResponse.redirect(destino, { status: 303 });
+  const r = NextResponse.redirect(destino, { status: 303 });
+  r.cookies.delete(COOKIE_USO);
+  return r;
 }
 
 // Botão "Sair" (formulário POST): registra a saída na auditoria.

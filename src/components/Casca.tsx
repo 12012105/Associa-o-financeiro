@@ -4,6 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import type { ItemMenu } from "@/lib/papeis";
+import { Atualizacao } from "@/components/app/Atualizacao";
+import { Inatividade } from "@/components/app/Inatividade";
+import { Instalar } from "@/components/app/Instalar";
 
 // Cor de cada seção do menu da administração (definidas em globals.css).
 const COR_SECAO: Record<string, string> = { Cadastros: "sc-cad", "Mês": "sc-mes", Financeiro: "sc-fin", Controle: "sc-con" };
@@ -12,6 +15,7 @@ type Props = {
   nome: string;
   rotuloPapel: string;
   teste: boolean;
+  pedirSenha: boolean;
   menuAdmin: ItemMenu[];
   menuPortal: ItemMenu[];
   children: React.ReactNode;
@@ -24,7 +28,7 @@ function ativo(caminho: string, href: string, todos: ItemMenu[]) {
   return !filho && caminho.startsWith(href + "/");
 }
 
-export function Casca({ nome, rotuloPapel, teste, menuAdmin, menuPortal, children }: Props) {
+export function Casca({ nome, rotuloPapel, teste, pedirSenha, menuAdmin, menuPortal, children }: Props) {
   const caminho = usePathname() ?? "";
   const [aberto, setAberto] = useState(false);
   const noPortal = caminho === "/portal" || caminho.startsWith("/portal/");
@@ -90,14 +94,19 @@ export function Casca({ nome, rotuloPapel, teste, menuAdmin, menuPortal, childre
       <div className="shell">
         <nav className={`side ${aberto ? "open" : ""}`} aria-label="Menu principal">
           {nav}
+          <Instalar className="btn sec instalar" />
           <div className="quem">
             {nome}
             <br />
             {rotuloPapel}
           </div>
         </nav>
-        <main className="conteudo">{children}</main>
+        <main className="conteudo">
+          <Atualizacao />
+          {children}
+        </main>
       </div>
+      {pedirSenha ? <Inatividade /> : null}
     </>
   );
 }
