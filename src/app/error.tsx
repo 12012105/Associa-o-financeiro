@@ -1,7 +1,10 @@
 "use client";
+import { useEffect } from "react";
+import { avisarTela, classificar } from "@/lib/tela";
 
 // Falha inesperada na página. O caso mais comum é a página ter ficado aberta enquanto o sistema era atualizado.
-export default function Erro() {
+export default function Erro({ error }: { error: Error & { digest?: string } }) {
+  useEffect(() => avisarTela(classificar(error, "pagina")), [error]);
   return (
     <main className="auth">
       <div className="card" role="alert">

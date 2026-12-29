@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Aplicativo } from "@/components/app/Aplicativo";
+import { VigiaDeTela } from "@/components/VigiaDeTela";
 import { GUARDAR_CONVITE } from "@/components/app/convite";
 import "./globals.css";
 
@@ -29,6 +30,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: GUARDAR_CONVITE }} />
         {children}
         <Aplicativo />
+        <VigiaDeTela />
       </body>
     </html>
   );
